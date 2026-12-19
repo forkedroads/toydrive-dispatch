@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToyDrive Dispatch — System Architecture</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Tier 3 Utilitarian · engineering architecture tear-sheet · answer-first compact hero · left-rail orthogonal architecture SVG → 3-col operational loops → 5-tier model table → OpenShell boundary table · Space Grotesk + Inter + IBM Plex Mono · Gallery White #FFFFFF with Crimson #9F1239 & Emerald #065F46 accents · 0px radius · headline emphasis · orthogonal swimlane inline SVG architecture diagram · SVG system diagram + 2 open tables */
+
+    :root {
+      --paper: #FFFFFF;
+      --ink: #111827;
+      --ink2: #374151;
+      --mute: #4B5563;
+      --hair: #D1D5DB;
+      --accent: #9F1239;
+      --accent-text: #881337;
+      --accent-2: #065F46;
+      --accent-2-text: #065F46;
+      --pad-x: clamp(24px, 7.5vw, 96px);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      padding: 48px var(--pad-x) 84px;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: 24px;
+    }
+
+    header.hero {
+      grid-column: 1 / -1;
+      padding-bottom: 24px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(34px, 4.1vw, 48px);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      text-wrap: pretty;
+    }
+
+    .deck {
+      margin: 0;
+      max-width: 72ch;
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--ink2);
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hair);
+    }
+
+    .metric-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 25px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--accent-text);
+      white-space: nowrap;
+    }
+
+    .metric-val.safe {
+      color: var(--accent-2-text);
+    }
+
+    .metric-desc {
+      margin-top: 4px;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--mute);
+    }
+
+    .metric-desc code {
+      font-size: 12px;
+    }
+
+    .sec-s {
+      grid-column: 1 / -1;
+      margin-top: 48px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(24px, 2.5vw, 30px);
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-wrap: pretty;
+    }
+
+    h3 {
+      margin: 0 0 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--ink2);
+    }
+
+    .measure {
+      max-width: 68ch;
+    }
+
+    code {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    a {
+      color: var(--accent-text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Figure & Architecture SVG */
+    figure.arch-fig {
+      margin: 0;
+      padding: 0;
+    }
+
+    .fig-title {
+      margin: 0 0 14px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+
+    .arch-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    .arch-svg .node {
+      cursor: default;
+      transition: opacity 0.16s ease, filter 0.16s ease;
+    }
+
+    .arch-svg .node:hover {
+      filter: drop-shadow(0 3px 8px rgba(17, 24, 39, 0.12));
+    }
+
+    .arch-svg .node:hover rect.node-box {
+      stroke-width: 2.2;
+    }
+
+    figcaption {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--hair);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--mute);
+    }
+
+    /* 3-Column Open Strip for Operational Loops */
+    .loop-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 28px;
+      margin-top: 20px;
+    }
+
+    .loop-col {
+      padding-top: 16px;
+      border-top: 2px solid var(--ink);
+    }
+
+    .loop-col.accent-top {
+      border-top-color: var(--accent);
+    }
+
+    .loop-col.safe-top {
+      border-top-color: var(--accent-2);
+    }
+
+    .loop-col p {
+      font-size: 15px;
+      line-height: 1.58;
+      margin-bottom: 10px;
+    }
+
+    .loop-col p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Open Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    thead th {
+      padding: 10px 14px 10px 0;
+      border-bottom: 2px solid var(--ink);
+      text-align: left;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mute);
+    }
+
+    tbody td {
+      padding: 12px 14px 12px 0;
+      border-bottom: 1px solid var(--hair);
+      vertical-align: top;
+      color: var(--ink2);
+    }
+
+    tbody td:first-child {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    td.num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    /* Asymmetric Split for Security Note */
+    .split-note {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--hair);
+    }
+
+    .split-left {
+      grid-column: 1 / 5;
+    }
+
+    .split-right {
+      grid-column: 5 / -1;
+    }
+
+    .callout-lead {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--accent-text);
+      margin: 0;
+    }
+
+    .sources-list {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+      color: var(--ink2);
+    }
+
+    .sources-list li {
+      margin-bottom: 6px;
+    }
+
+    @media screen and (max-width: 860px) {
+      .hero-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .loop-strip {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+      .split-left, .split-right {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media print {
+      @page { size: A4; margin: 12mm 8mm; background: var(--paper, #fff); }
+      :root { --pad-x: 4mm; }
+      html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+      *:not(.img-wrap) { overflow: visible !important; }
+      * { white-space: normal !important; }
+      section, .sec, .sec-s { margin-top: 32px !important; }
+      table { display: table !important; width: 100% !important; max-width: 100% !important; table-layout: auto !important; border-collapse: collapse; font-size: 12px; }
+      thead { display: table-header-group; }
+      tfoot { display: table-row-group; }
+      th, td { overflow-wrap: break-word; padding: 6px 8px !important; }
+      img, svg { max-width: 100% !important; max-height: 185mm; height: auto; }
+      pre, code { white-space: pre-wrap !important; overflow-wrap: break-word; }
+      tr, li, dt, dd, img, svg, figure, blockquote, pre, article, section > div > div, section > div:has(> h2:last-child, > h3:last-child), .loop-strip, .hero-metrics, .split-note { break-inside: avoid; }
+      h1, h2, h3, h4, h5, h6, dt, :first-child:has(+ h2, + h3, + h4) { break-after: avoid; break-inside: avoid; }
+      p { orphans: 3; widows: 3; }
+      main > :last-child, section:last-child, ol:last-child, ul:last-child, li:last-child { margin-bottom: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <h1>ToyDrive Dispatch isolates execution in NVIDIA OpenShell while keeping inference keys on the host</h1>
+      <p class="deck">
+        Every scrape, database mutation, calendar update, and email send routes through a deterministic JSON CLI inside a default-deny Landlock sandbox, guaranteeing zero real outreach to Bay Area nonprofits while staying controllable from Telegram, the OpenClaw Android app, and a mobile Needs Board.
+      </p>
+      <div class="hero-metrics">
+        <div>
+          <div class="metric-val">4 layers</div>
+          <div class="metric-desc">Phone surfaces, host gateway, OpenShell sandbox, and allowlisted egress</div>
+        </div>
+        <div>
+          <div class="metric-val">5 models</div>
+          <div class="metric-desc">Automatic fallback from Meta Ember 1.1 through free OpenRouter tiers to Gemini</div>
+        </div>
+        <div>
+          <div class="metric-val">7 tables</div>
+          <div class="metric-desc">SQLite WAL store shared by <code>toydrive_cli.py</code> and FastAPI Needs Board</div>
+        </div>
+        <div>
+          <div class="metric-val safe">0 live org emails</div>
+          <div class="metric-desc"><code>send_to_test_sink()</code> hard-codes <code>TEST_RECIPIENT_EMAIL</code> exclusively</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="sec-s">
+      <figure class="arch-fig">
+        <p class="fig-title">Strict orthogonal boundaries separate untrusted scraping and SQLite writes from host LLM keys</p>
+        <svg class="arch-svg" viewBox="0 0 1120 572" width="100%" role="img" aria-label="ToyDrive Dispatch 4-layer system architecture diagram showing Phone Surfaces, Gateway Host, NVIDIA OpenShell Sandbox, and Allowlisted External Services">
+          <defs>
+            <marker id="arr-dark" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#374151"/>
+            </marker>
+            <marker id="arr-crimson" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#9F1239"/>
+            </marker>
+            <marker id="arr-emerald" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#065F46"/>
+            </marker>
+          </defs>
+
+          <!-- ================= TIER 1: YOUR PHONE ================= -->
+          <rect x="20" y="12" width="1080" height="92" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+          <text x="36" y="53" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#111827">Your Phone</text>
+          <text x="36" y="73" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">Tailnet &amp; HTTPS</text>
+
+          <g class="node">
+            <title>Telegram Bot: delivers urgent alerts, Claim/Draft/Status inline buttons, and callback queries (claim:*, draft:*)</title>
+            <rect class="node-box" x="222" y="28" width="274" height="60" rx="4" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+            <text x="238" y="53" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#111827">Telegram Bot</text>
+            <text x="238" y="73" font-family="Inter, sans-serif" font-size="13" fill="#4B5563">Alerts · Claim &amp; Draft buttons</text>
+          </g>
+
+          <g class="node">
+            <title>OpenClaw Android App: paired tailnet-only via Tailscale Serve (wss://host.tailnet.ts.net)</title>
+            <rect class="node-box" x="516" y="28" width="274" height="60" rx="4" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+            <text x="532" y="53" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#111827">OpenClaw Android App</text>
+            <text x="532" y="73" font-family="Inter, sans-serif" font-size="13" fill="#4B5563">Tailscale Serve · wss:// tailnet</text>
+          </g>
+
+          <g class="node">
+            <title>Mobile Needs Board: 390px-first FastAPI + HTMX UI over private HTTPS with optional BOARD_PIN authentication</title>
+            <rect class="node-box" x="810" y="28" width="274" height="60" rx="4" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+            <text x="826" y="53" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#111827">Mobile Needs Board</text>
+            <text x="826" y="73" font-family="Inter, sans-serif" font-size="13" fill="#4B5563">Private HTTPS · BOARD_PIN</text>
+          </g>
+
+          <!-- ================= TIER 2: GATEWAY HOST ================= -->
+          <rect x="20" y="138" width="772" height="96" rx="6" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4"/>
+          <text x="36" y="180" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#111827">Gateway Host</text>
+          <text x="36" y="200" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">Keys outside sandbox</text>
+
+          <g class="node">
+            <title>OpenClaw Agent: runs SOUL.md + skills/toydrive/SKILL.md with 3-hour cron and -24h one-shot reminders (quiet hours 21:00–08:00 PT)</title>
+            <rect class="node-box" x="222" y="154" width="292" height="64" rx="4" fill="#111827" stroke="#111827" stroke-width="1.4"/>
+            <text x="238" y="180" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">OpenClaw Agent</text>
+            <text x="238" y="201" font-family="Inter, sans-serif" font-size="13" fill="#E5E7EB">SOUL.md · toydrive · 3h cron &amp; -24h</text>
+          </g>
+
+          <g class="node">
+            <title>5-Tier Model Fallback Chain: Meta Ember 1.1 -> OpenRouter Nemotron 3.5 -> GLM 5.3 -> DeepSeek v4.1 -> Google Gemini 3.8 Flash</title>
+            <rect class="node-box" x="544" y="154" width="232" height="64" rx="4" fill="#FFFFFF" stroke="#374151" stroke-width="1.4"/>
+            <text x="560" y="180" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#111827">5-Tier Model Chain</text>
+            <text x="560" y="201" font-family="Inter, sans-serif" font-size="13" fill="#4B5563">Ember → Nemotron → Gemini</text>
+          </g>
+
+          <!-- ================= TIER 3: NVIDIA OPENSHELL SANDBOX ================= -->
+          <rect x="20" y="282" width="1080" height="116" rx="6" fill="#FFF1F2" stroke="#9F1239" stroke-width="2" stroke-dasharray="7 4"/>
+          <text x="36" y="325" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#881337">OpenShell Sandbox</text>
+          <text x="36" y="345" font-family="IBM Plex Mono, monospace" font-size="12" fill="#881337">Default-deny egress</text>
+          <text x="36" y="363" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">Landlock · Policy v1</text>
+
+          <g class="node">
+            <title>Deterministic CLI (skills/toydrive/toydrive_cli.py): sole execution boundary for fetch, upsert-needs, claim, make-ics, create-draft, and send-draft</title>
+            <rect class="node-box" x="222" y="300" width="324" height="80" rx="4" fill="#9F1239" stroke="#881337" stroke-width="1.5"/>
+            <text x="238" y="326" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">Deterministic CLI (toydrive_cli.py)</text>
+            <text x="238" y="347" font-family="IBM Plex Mono, monospace" font-size="12" fill="#FFE4E6">fetch · upsert · claim · calendar · draft</text>
+            <text x="238" y="366" font-family="Inter, sans-serif" font-size="13" fill="#FFE4E6">fetcher · calendar_sync · ics · mailer</text>
+          </g>
+
+          <g class="node">
+            <title>SQLite Database (WAL mode, FK ON): 7 tables (sources, needs, claims, drafts, outbox, runs, security_events) in /data RW mount</title>
+            <rect class="node-box" x="584" y="304" width="188" height="72" rx="4" fill="#FEF3C7" stroke="#B45309" stroke-width="1.5"/>
+            <text x="600" y="329" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#111827">SQLite DB (WAL)</text>
+            <text x="600" y="348" font-family="Inter, sans-serif" font-size="13" fill="#374151">7 tables · FK ON</text>
+            <text x="600" y="365" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">/data RW mount</text>
+          </g>
+
+          <g class="node">
+            <title>Board Web Service (web/app.py): FastAPI v1.2.0 + Jinja2 + HTMX; reads SQLite directly and delegates all mutations to CLI functions</title>
+            <rect class="node-box" x="810" y="300" width="274" height="80" rx="4" fill="#FFFFFF" stroke="#9F1239" stroke-width="1.5"/>
+            <text x="826" y="326" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#111827">Board Web Service</text>
+            <text x="826" y="347" font-family="IBM Plex Mono, monospace" font-size="12" fill="#374151">web/app.py · FastAPI + HTMX</text>
+            <text x="826" y="366" font-family="Inter, sans-serif" font-size="13" fill="#4B5563">Reads DB · writes via CLI</text>
+          </g>
+
+          <!-- ================= TIER 4: ALLOWLISTED EXTERNAL SERVICES ================= -->
+          <rect x="20" y="446" width="1080" height="114" rx="6" fill="#F0FDF4" stroke="#065F46" stroke-width="1.5"/>
+          <text x="36" y="497" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#065F46">Allowlisted Egress</text>
+          <text x="36" y="517" font-family="IBM Plex Mono, monospace" font-size="12" fill="#065F46">openshell/policy.yaml</text>
+
+          <g class="node">
+            <title>Discovery Feeds (:443 read-only): 14 SF Bay Area nonprofit domains, Idealist/VolunteerMatch Algolia (5 feeds), Eventbrite (4 feeds), OSM Nominatim</title>
+            <rect class="node-box" x="222" y="464" width="205" height="80" rx="4" fill="#FFFFFF" stroke="#065F46" stroke-width="1.4"/>
+            <text x="236" y="489" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#111827">Discovery Feeds</text>
+            <text x="236" y="509" font-family="Inter, sans-serif" font-size="13" fill="#374151">14 Bay Area nonprofits</text>
+            <text x="236" y="528" font-family="Inter, sans-serif" font-size="12" fill="#4B5563">Idealist · Eventbrite (:443)</text>
+          </g>
+
+          <g class="node">
+            <title>ScaleDown API (api.scaledown.ai:443): optional HTML preprocessing enabled via ENABLE_SCALEDOWN=true</title>
+            <rect class="node-box" x="441" y="464" width="205" height="80" rx="4" fill="#FFFFFF" stroke="#065F46" stroke-width="1.4"/>
+            <text x="455" y="489" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#111827">ScaleDown API</text>
+            <text x="455" y="509" font-family="Inter, sans-serif" font-size="13" fill="#374151">Optional HTML shrink</text>
+            <text x="455" y="528" font-family="IBM Plex Mono, monospace" font-size="12" fill="#4B5563">api.scaledown.ai:443</text>
+          </g>
+
+          <g class="node">
+            <title>Google Calendar API (googleapis.com:443): single-calendar service account (tentative -> confirmed -> deleted) plus RFC 5545 .ics fallback</title>
+            <rect class="node-box" x="660" y="464" width="205" height="80" rx="4" fill="#FFFFFF" stroke="#065F46" stroke-width="1.4"/>
+            <text x="674" y="489" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#111827">Google Calendar</text>
+            <text x="674" y="509" font-family="Inter, sans-serif" font-size="13" fill="#374151">Service acct + .ics</text>
+            <text x="674" y="528" font-family="Inter, sans-serif" font-size="12" fill="#4B5563">Tentative → confirmed</text>
+          </g>
+
+          <g class="node">
+            <title>Test Email Sink (smtp-relay.brevo.com:2525): hard-redirected exclusively to TEST_RECIPIENT_EMAIL and logged to outbox table</title>
+            <rect class="node-box" x="879" y="464" width="205" height="80" rx="4" fill="#FFFFFF" stroke="#9F1239" stroke-width="1.6"/>
+            <text x="893" y="489" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#881337">Test Email Sink</text>
+            <text x="893" y="509" font-family="Inter, sans-serif" font-size="13" fill="#374151">Brevo SMTP (:2525)</text>
+            <text x="893" y="528" font-family="IBM Plex Mono, monospace" font-size="12" fill="#881337">TEST_RECIPIENT_EMAIL</text>
+          </g>
+
+          <!-- ================= ORTHOGONAL CONNECTORS ================= -->
+          <!-- Telegram -> OpenClaw Agent -->
+          <path d="M 359 88 L 359 152" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#arr-dark)"/>
+
+          <!-- OpenClaw Android App -> OpenClaw Agent (clean 90-deg elbow) -->
+          <path d="M 653 88 L 653 121 L 440 121 L 440 152" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#arr-dark)"/>
+
+          <!-- OpenClaw Agent <-> 5-Tier Model Chain -->
+          <path d="M 516 186 L 542 186" fill="none" stroke="#374151" stroke-width="1.8" marker-start="url(#arr-dark)" marker-end="url(#arr-dark)"/>
+
+          <!-- Mobile Needs Board -> Board Web Service (straight vertical bypass) -->
+          <path d="M 947 88 L 947 298" fill="none" stroke="#374151" stroke-width="1.8" marker-end="url(#arr-dark)"/>
+          <text x="958" y="191" font-family="IBM Plex Mono, monospace" font-size="12" fill="#374151">HTTPS / HTMX</text>
+
+          <!-- OpenClaw Agent -> Deterministic CLI -->
+          <path d="M 368 218 L 368 298" fill="none" stroke="#9F1239" stroke-width="2.2" marker-end="url(#arr-crimson)"/>
+          <text x="380" y="262" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#881337">exec JSON tool calls</text>
+
+          <!-- Deterministic CLI <-> SQLite DB -->
+          <path d="M 548 340 L 582 340" fill="none" stroke="#374151" stroke-width="1.8" marker-start="url(#arr-dark)" marker-end="url(#arr-dark)"/>
+
+          <!-- SQLite DB <-> Board Web Service -->
+          <path d="M 774 340 L 808 340" fill="none" stroke="#374151" stroke-width="1.8" marker-start="url(#arr-dark)" marker-end="url(#arr-dark)"/>
+
+          <!-- Deterministic CLI -> Egress Bus -> 4 External Services -->
+          <path d="M 384 380 L 384 422" fill="none" stroke="#065F46" stroke-width="2"/>
+          <path d="M 324 422 L 981 422" fill="none" stroke="#065F46" stroke-width="2"/>
+          <path d="M 324 422 L 324 462" fill="none" stroke="#065F46" stroke-width="1.8" marker-end="url(#arr-emerald)"/>
+          <path d="M 543 422 L 543 462" fill="none" stroke="#065F46" stroke-width="1.8" marker-end="url(#arr-emerald)"/>
+          <path d="M 762 422 L 762 462" fill="none" stroke="#065F46" stroke-width="1.8" marker-end="url(#arr-emerald)"/>
+          <path d="M 981 422 L 981 462" fill="none" stroke="#9F1239" stroke-width="1.8" marker-end="url(#arr-crimson)"/>
+          <text x="396" y="414" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#065F46">allowlisted egress only</text>
+        </svg>
+        <figcaption>
+          Implemented architecture of <code>forkedroads/toydrive-dispatch</code> as inspected on December 18, 2026. Hover any node to inspect its exact module or policy scope. All untrusted HTML parsing and SQLite writes execute inside the OpenShell container while inference credentials stay on the gateway host.
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="sec-s">
+      <h2>Three deterministic loops govern alerts, claims, and test-only outreach</h2>
+      <p class="measure">
+        OpenClaw never touches SQLite, nonprofit URLs, Google Calendar, or SMTP directly. Every action crosses a typed JSON CLI boundary so side effects remain auditable, repeatable, and constrained by the OpenShell network policy.
+      </p>
+      <div class="loop-strip">
+        <div class="loop-col">
+          <h3>3-hour discovery and alert cycle</h3>
+          <p>
+            A scheduled OpenClaw cron invokes <code>toydrive_cli.py fetch</code> across 14 Bay Area nonprofit hosts, 5 Idealist Algolia feeds, and 4 Eventbrite feeds, optionally compressing HTML through ScaleDown before structured upsert into SQLite.
+          </p>
+          <p>
+            New high-urgency needs dispatch to Telegram with inline <code>claim:*</code> and <code>draft:*</code> buttons, respecting quiet hours from 21:00 to 08:00 <code>America/Los_Angeles</code>.
+          </p>
+        </div>
+        <div class="loop-col accent-top">
+          <h3>Claiming and calendar sync</h3>
+          <p>
+            Tapping Claim in Telegram or posting to <code>/claims</code> on the FastAPI Needs Board writes a claim record and creates a tentative Google Calendar event via service account (with an RFC 5545 <code>.ics</code> download carrying a <code>-PT24H</code> alarm as fallback).
+          </p>
+          <p>
+            Accepting moves the event to confirmed and arms a 24-hour reminder; releasing deletes the calendar entry and reopens the need.
+          </p>
+        </div>
+        <div class="loop-col safe-top">
+          <h3>Approval-gated email sink</h3>
+          <p>
+            Drafting an inquiry writes a pending row to <code>drafts</code> and returns a preview for explicit user approval. No background cron can trigger outbound email.
+          </p>
+          <p>
+            On approval, <code>mailer.send_to_test_sink()</code> accepts no recipient argument, hard-codes <code>To: TEST_RECIPIENT_EMAIL</code>, prepends <code>[TEST REDIRECT | Intended Org: &lt;org&gt;]</code>, and logs the transmission to <code>outbox</code>.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec-s">
+      <h2>Five-tier model routing stays on the gateway host</h2>
+      <p class="measure">
+        Configured in <code>openshell/openclaw-model-chain.example.json</code>, inference traffic never enters the sandbox. If the primary Meta endpoint throttles or errors, OpenClaw cascades automatically across free OpenRouter models before falling back to paid Gemini Flash.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tier</th>
+              <th>Model identifier</th>
+              <th>Provider &amp; auth key</th>
+              <th>Operational role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="num">Primary</td>
+              <td><code>meta/muse-ember-1.1</code></td>
+              <td>Meta Model API (<code>MODEL_API_KEY</code>)</td>
+              <td>Default reasoning, skill routing, and alert drafting via <code>api.meta.ai/v1</code></td>
+            </tr>
+            <tr>
+              <td class="num">Fallback 1</td>
+              <td><code>openrouter/nvidia/nemotron-3.5-lightning:free</code></td>
+              <td>OpenRouter (<code>OPENROUTER_API_KEY</code>)</td>
+              <td>Zero-cost primary failover for structured JSON extraction and summaries</td>
+            </tr>
+            <tr>
+              <td class="num">Fallback 2</td>
+              <td><code>openrouter/z-ai/glm-5.3:free</code></td>
+              <td>OpenRouter (<code>OPENROUTER_API_KEY</code>)</td>
+              <td>Secondary free-tier overflow when Nemotron hits rate limits</td>
+            </tr>
+            <tr>
+              <td class="num">Fallback 3</td>
+              <td><code>openrouter/deepseek/deepseek-v4.1-flash-1214</code></td>
+              <td>OpenRouter (<code>OPENROUTER_API_KEY</code>)</td>
+              <td>Low-cost fast fallback when free pools are saturated</td>
+            </tr>
+            <tr>
+              <td class="num">Fallback 4</td>
+              <td><code>google/gemini-3.8-flash</code></td>
+              <td>Google AI (<code>GEMINI_API_KEY</code>)</td>
+              <td>Final high-reliability backstop for complex HTML parsing and tool calls</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="sec-s">
+      <h2>OpenShell policy enforces default-deny egress and Landlock mounts</h2>
+      <p class="measure">
+        Validated against OpenShell v0.1.12 (<code>openshell/policy.yaml</code>, schema v1), the sandbox denies all outbound sockets by default and restricts filesystem writes strictly to workspace and runtime directories.
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Boundary surface</th>
+              <th>Enforcement rule</th>
+              <th>Permitted endpoints or paths</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Filesystem (read-only)</td>
+              <td>Landlock <code>best_effort</code></td>
+              <td><code>/usr</code>, <code>/lib</code>, <code>/lib64</code>, <code>/bin</code>, <code>/sbin</code>, <code>/etc</code>, <code>/opt</code></td>
+            </tr>
+            <tr>
+              <td>Filesystem (read-write)</td>
+              <td>Landlock <code>best_effort</code></td>
+              <td><code>/sandbox</code>, <code>/agent</code>, <code>/data</code>, <code>/tmp</code>, <code>/var/tmp</code>, <code>/home</code></td>
+            </tr>
+            <tr>
+              <td>Nonprofit &amp; discovery feeds</td>
+              <td class="num">TCP 443</td>
+              <td>14 SF Bay Area nonprofit domains, Idealist Algolia, Eventbrite, OSM Nominatim, optional Reddit</td>
+            </tr>
+            <tr>
+              <td>Preprocessing &amp; calendar</td>
+              <td class="num">TCP 443</td>
+              <td><code>api.scaledown.ai</code>, <code>www.googleapis.com</code>, <code>oauth2.googleapis.com</code></td>
+            </tr>
+            <tr>
+              <td>Test email relay</td>
+              <td class="num">TCP 2525</td>
+              <td><code>smtp-relay.brevo.com</code> with <code>tls: skip</code> for STARTTLS relay compatibility</td>
+            </tr>
+            <tr>
+              <td>Messaging &amp; inference</td>
+              <td class="num">TCP 443</td>
+              <td><code>api.telegram.org</code>, <code>api.meta.ai</code>, <code>openrouter.ai</code>, <code>integrate.api.nvidia.com</code>, <code>generativelanguage.googleapis.com</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="split-note">
+        <div class="split-left">
+          <p class="callout-lead">Port alignment check before live demo</p>
+        </div>
+        <div class="split-right">
+          <p>
+            <code>openshell/policy.yaml</code> allowlists Brevo SMTP on port <code>2525</code> (<code>tls: skip</code>), whereas <code>mailer.py</code> currently defaults to <code>SMTP_PORT=587</code>. Set <code>SMTP_PORT=2525</code> in <code>.env</code> (or update the default in <code>mailer.py</code>) so OpenShell does not block test-sink sends during your end-to-end smoke test.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec-s">
+      <h2>Source</h2>
+      <ol class="sources-list">
+        <li><a href="https://github.com/forkedroads/toydrive-dispatch" target="_blank" rel="noopener noreferrer">forkedroads/toydrive-dispatch — GitHub Repository</a> (<code>openshell/policy.yaml</code>, <code>openshell/openclaw-model-chain.example.json</code>, <code>skills/toydrive/toydrive_cli.py</code>, <code>web/app.py</code>, <code>db/schema.sql</code>).</li>
+      </ol>
+    </section>
+  </main>
+</body>
+</html>
