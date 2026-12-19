@@ -1,0 +1,18 @@
+# ToyDrive Dispatch workload image for NVIDIA OpenShell sandboxes.
+# Build on the InstaBox VM:  docker build -t toydrive-sandbox:latest -f openshell/Dockerfile.sandbox openshell
+#
+# Provides the OpenClaw custom-image contract (/bin/sh, sleep, python3, GNU stat/readlink/find,
+# mkdir/mv/rm/rmdir) plus curl and the Python deps the toydrive CLI needs inside the sandbox.
+FROM python:3.12-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        curl ca-certificates git bash coreutils findutils procps \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir httpx beautifulsoup4 pyyaml cryptography
+
+RUN useradd -m -u 1000 sandbox || true
+USER sandbox
+WORKDIR /sandbox
+
+CMD ["sleep", "infinity"]

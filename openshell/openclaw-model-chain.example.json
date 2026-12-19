@@ -1,0 +1,42 @@
+{
+  // ToyDrive Dispatch cheap model chain (Decision 5 amendment, 2026-12-18).
+  // Merge into ~/.openclaw/openclaw.json on the VM. Keys come from env:
+  // OPENROUTER_API_KEY (keys/openrouter), MODEL_API_KEY (keys/meta_model),
+  // GEMINI_API_KEY (keys/gemini_key). Never paste real keys here.
+  "env": {
+    "OPENROUTER_API_KEY": "${OPENROUTER_API_KEY}",
+    "MODEL_API_KEY": "${MODEL_API_KEY}"
+  },
+  "models": {
+    "providers": {
+      "meta": {
+        "baseUrl": "https://api.meta.ai/v1",
+        "api": "openai-completions",
+        "apiKey": "${MODEL_API_KEY}",
+        "models": [
+          { "id": "muse-ember-1.1", "name": "Meta Muse Ember 1.1 (direct)" }
+        ]
+      }
+    }
+  },
+  "agents": {
+    "defaults": {
+      "model": {
+        "primary": "meta/muse-ember-1.1",
+        "fallbacks": [
+          "openrouter/nvidia/nemotron-3.5-lightning:free",
+          "openrouter/z-ai/glm-5.3:free",
+          "openrouter/deepseek/deepseek-v4.1-flash-1214",
+          "google/gemini-3.8-flash"
+        ]
+      },
+      "models": {
+        "openrouter/z-ai/glm-5.3:free": {},
+        "openrouter/nvidia/nemotron-3.5-lightning:free": {},
+        "meta/muse-ember-1.1": {},
+        "openrouter/deepseek/deepseek-v4.1-flash-1214": {},
+        "google/gemini-3.8-flash": {}
+      }
+    }
+  }
+}

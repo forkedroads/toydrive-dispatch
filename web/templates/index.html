@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}ToyDrive Dispatch — Bay Area Needs Board{% endblock %}
+
+{% block content %}
+<header class="board-header">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">🎁</span>
+    <div>
+      <h1>ToyDrive Dispatch</h1>
+      <p class="tagline">SF Bay Area holiday needs &amp; volunteer shifts</p>
+    </div>
+  </div>
+  <div class="pin-box">
+    <label for="board-pin">Board PIN</label>
+    <input id="board-pin" name="pin" type="password" inputmode="numeric" maxlength="8"
+           placeholder="Enter PIN to claim" autocomplete="off" aria-describedby="pin-help">
+    <span id="pin-help" class="pin-help">Needed for Claim / Done / Release</span>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Board sections">
+  <a class="tab {% if tab == 'needs' %}active{% endif %}"
+     href="/?tab=needs{% if region %}&region={{ region|urlencode }}{% endif %}{% if show_volunteers %}&show_volunteers=1{% endif %}">Needs <span class="tab-count">{{ open_count }}</span></a>
+  <a class="tab {% if tab == 'claims' %}active{% endif %}" href="/?tab=claims">My Claims <span class="tab-count">{{ claims_count }}</span></a>
+  <a class="tab {% if tab == 'outbox' %}active{% endif %}" href="/?tab=outbox">Test Outbox <span class="tab-count">{{ outbox|length }}</span></a>
+  <a class="tab {% if tab == 'security' %}active{% endif %}" href="/?tab=security">Security Log <span class="tab-count">{{ security_events|length }}</span></a>
+</nav>
+
+<main id="tab-content" class="tab-content">
+{% if tab == 'needs' %}
+  {% set vol_qs = "&show_volunteers=1" if show_volunteers else "" %}
+  <section class="filter-block" aria-label="Filters">
+    <div class="pills-scroll">
+      <a class="filter-pill {% if not region %}active{% endif %}"
+         href="/?tab=needs&category={{ category|urlencode }}&urgency={{ urgency|urlencode }}&status={{ status }}{{ vol_qs }}">All Bay Area</a>
+      {% for r in regions %}
+      <a class="filter-pill {% if region == r %}active{% endif %}"
+         href="/?tab=needs&region={{ r|urlencode }}&category={{ category|urlencode }}&urgency={{ urgency|urlencode }}&status={{ status }}{{ vol_qs }}">{{ r }}</a>
+      {% endfor %}
+    </div>
+    <div class="pills-scroll urgency-pills">
+      <a class="filter-pill small {% if not urgency %}active{% endif %}"
+         href="/?tab=needs&region={{ region|urlencode }}&category={{ category|urlencode }}&status={{ status }}{{ vol_qs }}">Any urgency</a>
+      {% for u in urgencies %}
+      <a class="filter-pill small {% if urgency == u %}active{% endif %}"
+         href="/?tab=needs&region={{ region|urlencode }}&urgency={{ u }}&category={{ category|urlencode }}&status={{ status }}{{ vol_qs }}">{{ u|capitalize }}</a>
+      {% endfor %}
+      <a class="filter-pill small {% if status == 'completed' %}active{% endif %}"
+         href="/?tab=needs&region={{ region|urlencode }}&category={{ category|urlencode }}&urgency={{ urgency|urlencode }}&status={% if status == 'completed' %}open{% else %}completed{% endif %}{{ vol_qs }}">{% if status == 'completed' %}Show open{% else %}Show completed{% endif %}</a>
+    </div>
+    <div class="pills-scroll category-pills" aria-label="Category filters">
+      <a class="filter-pill small {% if not category %}active{% endif %}"
+         href="/?tab=needs&region={{ region|urlencode }}&urgency={{ urgency|urlencode }}&status={{ status }}{{ vol_qs }}">All categories</a>
+      {% for c in categories %}
+      <a class="filter-pill small {% if category == c %}active{% endif %}"
+         href="/?tab=needs&region={{ region|urlencode }}&category={{ c|urlencode }}&urgency={{ urgency|urlencode }}&status={{ status }}{% if c == 'volunteer_shift' %}&show_volunteers=1{% else %}{{ vol_qs }}{% endif %}">{{ c|replace('_', ' ')|capitalize }}</a>
+      {% endfor %}
+    </div>
+    <div class="pills-scroll volunteer-toggle" aria-label="Volunteer visibility">
+      {% if show_volunteers %}
+      <span class="filter-pill small toggle-on" aria-current="true">🙋 Volunteer shifts shown</span>
+      <a class="filter-pill small"
+         href="/?tab=needs&region={{ region|urlencode }}{% if category and category != 'volunteer_shift' %}&category={{ category|urlencode }}{% endif %}&urgency={{ urgency|urlencode }}&status={{ status }}">Hide volunteer shifts</a>
+      {% else %}
+      <span class="filter-pill small toggle-off" aria-current="true">🙋 Volunteer shifts hidden</span>
+      <a class="filter-pill small"
+         href="/?tab=needs&region={{ region|urlencode }}&category={{ category|urlencode }}&urgency={{ urgency|urlencode }}&status={{ status }}&show_volunteers=1">Show volunteer shifts</a>
+      {% endif %}
+    </div>
+    {% if not show_volunteers %}
+    <p class="filter-note">Volunteer-accepting events are hidden by default — tap “Show volunteer shifts” to include them.</p>
+    {% endif %}
+  </section>
+
+  {% if needs %}
+  <section class="card-list" aria-label="Needs">
+    {% for need in needs %}
+      {% include "partials/need_card.html" %}
+    {% endfor %}
+  </section>
+  {% else %}
+  <section class="empty-state">
+    <p class="empty-emoji" aria-hidden="true">🔎</p>
+    <h2>No needs match these filters</h2>
+    <p>Try “All Bay Area”, clear the urgency filter, or run a fetch to refresh sources.{% if not show_volunteers %} Volunteer shifts are currently hidden — tap “Show volunteer shifts” above to include them.{% endif %}</p>
+  </section>
+  {% endif %}
+
+{% elif tab == 'claims' %}
+  {% if claims %}
+  <section class="card-list" aria-label="My Claims">
+    {% for item in claims %}
+      {% with need = item.need, claim = item.claim %}
+        {% include "partials/need_card.html" %}
+      {% endwith %}
+    {% endfor %}
+  </section>
+  {% else %}
+  <section class="empty-state">
+    <p class="empty-emoji" aria-hidden="true">📋</p>
+    <h2>No active claims yet</h2>
+    <p>Claim a need from the Needs tab and it will show up here with Done / Release controls.</p>
+  </section>
+  {% endif %}
+
+{% elif tab == 'outbox' %}
+  {% include "partials/outbox_list.html" %}
+
+{% elif tab == 'security' %}
+  {% include "partials/security_log.html" %}
+{% endif %}
+</main>
+
+<footer class="board-footer">
+  <p>Test-only email sink · Hard-coded <code>TEST_RECIPIENT_EMAIL</code> · No real nonprofit is ever contacted.</p>
+</footer>
+{% endblock %}

@@ -1,0 +1,45 @@
+Objective
+- Build, deploy, and demo ToyDrive Dispatch (OpenClaw agent for holiday toy drives, food pantries, volunteer shifts) on an InstaBox Linux VM for the DEV Community OpenClaw Challenge (deadline Dec 21, 2026). Now also: generalize via a setup wizard so anyone can self-setup from GitHub for any US metro.
+- Canonical docs: README.md (current truth), DECISIONS.md (amendments), SUBMISSION.md (DEV draft), DEMO_SHOT_LIST.md.
+Requirements
+- Safety invariant: mailer never emails real nonprofits; To: hard-coded to TEST_RECIPIENT_EMAIL; subject prefixed [TEST REDIRECT | Intended Org: ...]; body banner [SAFE TEST MODE]; send requires --confirm after explicit user approval.
+- OpenShell sandbox default-deny egress; gateway loopback-only + Tailscale Serve (never Funnel); board only via InstaBox --private token link.
+- Telegram alerts structured (What/When/Req via ScaleDown extract) with interactive buttons; agent reads numeric telegram ID from config/preferences.yaml (user.telegram_user_id), never the literal placeholder.
+- Calendar: Google Calendar live events primary (claim tentative -> accepted confirmed -> release deleted; deterministic id tdclaim<N>); .ics fallback only. Service account sees one dedicated calendar only.
+- Board: volunteer_shift hidden by default (?show_volunteers=1 or category=volunteer_shift shows them); region/category/urgency filters.
+- User preference: pause InstaBox VM when done; scripts/keepalive.sh while testing.
+Decisions
+- Model chain (deployed 2026-12-19): primary meta/muse-ember-1.1 direct (Meta credits, ~$0.001/turn) -> openrouter/nvidia/nemotron-3.5-lightning:free -> openrouter/z-ai/glm-5.3:free -> openrouter/deepseek/deepseek-v4.1-flash-1214 (402 until user adds OpenRouter credits #3, deferred) -> google/gemini-3.8-flash emergency. ScaleDown unchanged (compress/extract/short_name + deterministic fallback).
+- Claim lifecycle: claimed (Google tentative / ICS TENTATIVE) -> accepted (confirmed) -> dropped_off; released deletes calendar event. Buttons Draft/Org accepted/Release/Dropped off/Snooze.
+- Persona: SOUL.md Local Santa (warm/cheerful/funny; plain voice for errors/security) at ~/.openclaw/workspace/SOUL.md. Email drafts in user's voice per config/email_style.md (VJ Ram), NOT Santa.
+- Board published --private (old public URL 401); token only in VM .env PUBLIC_BOARD_URL. PIN 1225 (mutations only).
+- Setup wizard (user-approved design): terminal questionnaire, any US metro, local + InstaBox targets. Phase 1 done; P2 curation prompts, P3 InstaBox automation, P4 second-metro test/README rewrite remain.
+Work State
+Completed
+- Phase 1+2 deployed: VM toydrive (Debian 13, /workspace/toydrive-dispatch, workspace ~/.openclaw/workspace), gateway+web systemd, Telegram @Localsanta_bot, automation toydrive-fetch-3h, OpenShell sandbox (toydrive-sandbox:latest incl. cryptography).
+- Live verified: structured alerts, claims, draft approval -> Brevo test inbox, board, Idealist feeds, poison fixture blocked/logged, Brevo send from sandbox.
+- 2026-12-19 batch: board volunteer filter + category pills; SOUL.md; email_style.md; display_name VJ Ram; Ember-primary chain; Tailscale installed (toydrive.tail89204c.ts.net, phone Vijay's S25 paired node, Serve verified, Android app query via sandbox works); live-test fixes (numeric Telegram target, automations plan->slot, query-needs --compact); Google Calendar enabled (in-sandbox claim->tentative->release->delete roundtrip); Eventbrite code deployed (discovery WAF-405 from datacenter IPs, so VM seeded 23 locally-harvested needs, Eventbrite sources disabled in VM DB); board --private; SUBMISSION.md + DEMO_SHOT_LIST.md.
+- Setup wizard Phase 1: setup/wizard.py + setup.sh + try-local.sh; generates preferences/regions/sources/SOUL/IDENTITY/.env/keys(600), interactive + --answers + --validate + --init-db; fetcher reads config/regions.yaml; smoke test self-contained. User walkthrough in /tmp/toydrive-fresh proved wizard->venv->init-db->smoke(8/8)->board. Bugs fixed: duplicate Idealist URLs, smoke cityteam dependency, metro state prompt. Tests: 102 passed (local).
+Active
+- VM currently SUSPENDED (2026-12-19). Resume: instabox resume toydrive; keepalive while testing.
+- Nothing mid-flight. Fresh agent sessions required after SKILL changes (old sessions keep snapshots).
+Blocked
+- DeepSeek rung: needs $10 OpenRouter credits (user deferred; test another time).
+- Demo video + DEV submission posting (user records/posts).
+Next Move
+1. User: optionally add OpenRouter credits, record demo (DEMO_SHOT_LIST.md), post SUBMISSION.md (insert private board link).
+2. Wizard Phase 2-4: nonprofit curation prompts; InstaBox deploy automation from answers; second-metro (e.g. Austin) fresh test + README wizard-first rewrite already partly done.
+3. After demo/judging: rotate private board token or go full Tailscale-only board; suspend VM.
+Relevant Files
+- README.md (canonical), DECISIONS.md, SUBMISSION.md, DEMO_SHOT_LIST.md, PREFLIGHT_CHECKLIST.md, SPEC.md (v1.2 + amendment header)
+- setup/wizard.py, setup.sh, try-local.sh: questionnaire + local trial
+- skills/toydrive/{SKILL.md,toydrive_cli.py,fetcher.py,calendar_sync.py,ics_builder.py,mailer.py}
+- config/{sources.yaml (23),regions.yaml,preferences.yaml,email_style.md,demo_needs.yaml}
+- openshell/{policy.yaml,Dockerfile.sandbox,openclaw-model-chain.example.json,setup-openshell.md}
+- keys/: openrouter, meta_model, gemini_key, scaledown, google_calendar.json, instabox, smtp, telegram, nvidia_build (legacy)
+Important Context
+- Run VM commands via: export INSTABOX_API_KEY="$(tr -d '[:space:]' < keys/instabox)" INSTABOX_NO_UPDATE_CHECK=1 && npx --cache /tmp/npm-cache -y instabox@latest exec toydrive --timeout 600 -- '...' (npm cache workaround needed on this Mac; approval batching: consolidate VM commands, confirm only destructive; never destructive outside workspace/ToyDrive VM paths).
+- Agent env: VM .env has TOYDRIVE_DB_PATH (workspace data/toydrive.db), keys incl. OPENROUTER_API_KEY, MODEL_API_KEY, GOOGLE_CALENDAR_ID/CREDENTIALS(+_JSON in sandbox docker env), PUBLIC_BOARD_URL (private token), TELEGRAM_*, SMTP_* (Brevo 2525), ENABLE_SCALEDOWN=true.
+- Calendar: dedicated calendar shared "Make changes to events" with localsanta-calendar@local-santa.iam.gserviceaccount.com; calendar ID in VM .env only (not tracked docs). Google policy endpoints need access: full (DELETE).
+- Eventbrite token would NOT fix discovery (public search API removed 2019; consumer search WAF). Only organizer-watchlist possible.
+- Tailscale: phone app needs Tailscale ON for OpenClaw app only; consider disabling key expiry for toydrive node in admin console.

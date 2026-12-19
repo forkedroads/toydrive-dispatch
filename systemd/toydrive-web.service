@@ -1,0 +1,16 @@
+[Unit]
+Description=ToyDrive Dispatch Mobile Needs Board (FastAPI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=forkedroads
+WorkingDirectory=/workspace/toydrive-dispatch
+EnvironmentFile=/workspace/toydrive-dispatch/.env
+ExecStart=/workspace/toydrive-dispatch/.venv/bin/uvicorn web.app:app --host 0.0.0.0 --port 8080
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

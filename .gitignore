@@ -1,0 +1,37 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+*.log
+
+# Local runtime data (databases, generated calendar files, wizard scratch)
+.local/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.ics
+*.zip
+
+# Secrets — never commit keys, tokens, or credential files in ANY location
+.env
+.env.*
+!.env.example
+keys/*
+!keys/.gitkeep
+**/google_calendar.json
+**/*service-account*.json
+**/*service_account*.json
+**/credentials.json
+**/openclaw.json
+**/openclaw.json.bak*
+**/auth-profiles.json
+*answers.json
+*.answers.json
+pairing-qr.png
+setup-code*.txt

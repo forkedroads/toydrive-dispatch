@@ -1,0 +1,111 @@
+<article class="card need-card" id="need-{{ need.id }}">
+  <div class="card-top">
+    <span class="org">{{ need.source_name }}</span>
+    <span class="badge region-badge">{{ need.region }}</span>
+  </div>
+
+  <h3 class="need-title">{{ need.title }}</h3>
+
+  <div class="pill-row">
+    <span class="pill urgency-{{ need.urgency }}">{{ need.urgency|upper }}</span>
+    <span class="pill category-pill">{{ need.category|replace('_', ' ') }}</span>
+    {% if need.age_group %}<span class="pill age-pill">Ages {{ need.age_group }}</span>{% endif %}
+    <span class="pill status-pill status-{{ need.status }}">{{ need.status }}</span>
+  </div>
+
+  <p class="countdown">
+    <span aria-hidden="true">⏳</span>
+    <strong>{{ need.deadline_iso|countdown }}</strong>
+    {% if need.deadline_iso %}<span class="deadline-raw">· {{ need.deadline_iso }}</span>{% endif %}
+  </p>
+
+  <p class="desc">{{ need.description }}</p>
+
+  {% if need.address or need.hours_text %}
+  <dl class="details">
+    {% if need.address %}
+    <div>
+      <dt>Drop-off</dt>
+      <dd>{{ need.address }}{% if need.location_name %} <span class="muted">({{ need.location_name }})</span>{% endif %}</dd>
+    </div>
+    {% endif %}
+    {% if need.hours_text %}
+    <div>
+      <dt>Hours</dt>
+      <dd>{{ need.hours_text }}</dd>
+    </div>
+    {% endif %}
+  </dl>
+  {% endif %}
+
+  {% if need.action_url %}
+  <p class="action-link">
+    <a href="{{ need.action_url }}" target="_blank" rel="noopener noreferrer">Official page / wishlist ↗</a>
+  </p>
+  {% endif %}
+
+  <div class="progress-wrap">
+    <div class="progress-text">
+      <span>{{ need.quantity_claimed }} / {{ need.quantity_needed }} claimed</span>
+      <span class="muted">Need #{{ need.id }}</span>
+    </div>
+    <div class="progress-track" role="progressbar"
+         aria-valuemin="0" aria-valuemax="{{ need.quantity_needed }}"
+         aria-valuenow="{{ need.quantity_claimed }}"
+         aria-label="Claim progress">
+      <div class="progress-fill"
+           style="width: {{ ((need.quantity_claimed * 100 / need.quantity_needed) if need.quantity_needed else 0)|round(0, 'floor') }}%"></div>
+    </div>
+  </div>
+
+  {% if claim %}
+  <p class="claim-meta">
+    Claim #{{ claim.id }} · {{ claim.claimer_name }} · qty {{ claim.quantity }} ·
+    <span class="claim-status claim-{{ claim.status }}">{{ claim.status|replace('_', ' ') }}</span>
+  </p>
+  {% endif %}
+
+  {% if error %}<p class="flash flash-error" role="alert">{{ error }}</p>{% endif %}
+  {% if notice %}<p class="flash flash-notice" role="status">{{ notice }}</p>{% endif %}
+
+  <div class="card-actions">
+    {% if need.status in ('open', 'claimed') and need.quantity_claimed < need.quantity_needed %}
+    <form class="claim-form"
+          hx-post="/claims"
+          hx-target="#need-{{ need.id }}"
+          hx-swap="outerHTML"
+          hx-include="#board-pin"
+          method="post" action="/claims">
+      <input type="hidden" name="need_id" value="{{ need.id }}">
+      <input type="hidden" name="claimer_name" value="Board User">
+      <input type="hidden" name="qty" value="1">
+      <button type="submit" class="btn btn-primary">Claim</button>
+    </form>
+    {% endif %}
+
+    {% if claim and claim.status == 'claimed' %}
+    <form class="inline-form"
+          hx-post="/claims/{{ claim.id }}/done"
+          hx-target="#need-{{ need.id }}"
+          hx-swap="outerHTML"
+          hx-include="#board-pin"
+          method="post" action="/claims/{{ claim.id }}/done">
+      <button type="submit" class="btn btn-done">Mark dropped off</button>
+    </form>
+    <form class="inline-form"
+          hx-post="/claims/{{ claim.id }}/release"
+          hx-target="#need-{{ need.id }}"
+          hx-swap="outerHTML"
+          hx-include="#board-pin"
+          method="post" action="/claims/{{ claim.id }}/release">
+      <button type="submit" class="btn btn-release">Release</button>
+    </form>
+    {% endif %}
+
+    {% if claim and claim.google_event_link %}
+    <a class="btn btn-calendar" href="{{ claim.google_event_link }}" target="_blank" rel="noopener noreferrer">View in Google Calendar ↗</a>
+    {% else %}
+    <a class="btn btn-calendar" href="/needs/{{ need.id }}/calendar.ics">Add to Calendar (.ics)</a>
+    {% endif %}
+  </div>
+</article>

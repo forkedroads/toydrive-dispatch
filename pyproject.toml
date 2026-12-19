@@ -1,0 +1,31 @@
+[project]
+name = "toydrive-dispatch"
+version = "1.2.0"
+description = "ToyDrive Dispatch — SF Bay Area holiday needs monitor, mobile board, .ics reminders, and test-only email sink"
+requires-python = ">=3.11"
+dependencies = [
+    "cryptography>=42",
+    "httpx>=0.27",
+    "beautifulsoup4>=4.12",
+    "PyYAML>=6.0",
+    "fastapi>=0.110",
+    "jinja2>=3.1",
+    "uvicorn>=0.29",
+    "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["skills/toydrive", "web"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

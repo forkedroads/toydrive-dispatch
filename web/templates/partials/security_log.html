@@ -1,0 +1,26 @@
+<section class="security-list" aria-label="Security Log">
+  <div class="section-intro">
+    <h2>Security Log</h2>
+    <p>Append-only record of OpenShell egress blocks, prompt-injection detections,
+      and hard-coded email sink enforcement.</p>
+  </div>
+
+  {% if security_events %}
+    {% for event in security_events %}
+    <article class="card security-card">
+      <div class="card-top">
+        <span class="badge event-badge event-{{ event.event_type }}">{{ event.event_type }}</span>
+        <span class="muted timestamp">{{ event.created_at }}</span>
+      </div>
+      {% if event.source_id %}<p class="muted">Source: <code>{{ event.source_id }}</code></p>{% endif %}
+      <p class="event-detail">{{ event.detail }}</p>
+    </article>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <p class="empty-emoji" aria-hidden="true">🛡️</p>
+      <h2>No security events logged yet</h2>
+      <p>Blocked egress, prompt-injection detections, and test-sink enforcement events appear here.</p>
+    </div>
+  {% endif %}
+</section>

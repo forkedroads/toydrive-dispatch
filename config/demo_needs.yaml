@@ -1,0 +1,123 @@
+# Curated, clearly-labeled demo seed needs (Decision 7).
+# Inserted with `toydrive_cli.py seed-demo` and prefixed "[DEMO SEED]" in descriptions
+# so they are always distinguishable from live-scraped needs.
+needs:
+  - source_id: cityteam-sj
+    title: "Unwrapped STEM kits and board games for teens (ages 12-16)"
+    category: toy
+    age_group: "teens"
+    urgency: high
+    description: "Holiday toy drive collecting new, unwrapped STEM kits, board games, and sports balls for teens ages 12-16. Gift cards are not accepted."
+    location_name: "CityTeam San Jose"
+    address: "1297 North 13th Street, San Jose, CA 95112"
+    hours_text: "Mon-Fri 09:00-16:00; Sat 10:00-14:00"
+    deadline_iso: "2026-12-22"
+    contact_email: "holiday@cityteam.example"
+    contact_phone: "(408) 555-0100"
+    action_url: "https://www.cityteam.org/get-involved/sj-holiday-giving"
+    quantity_needed: 3
+
+  - source_id: shfb-urgent
+    title: "Saturday morning food-sorting volunteer shift"
+    category: volunteer_shift
+    age_group: "all"
+    urgency: high
+    description: "Sort and pack donated food for holiday distribution. Closed-toe shoes required; volunteers must be 14+ or accompanied by an adult."
+    location_name: "Second Harvest of Silicon Valley — Cypress Center"
+    address: "4001 North First Street, San Jose, CA 95134"
+    hours_text: "Sat 09:00-12:00"
+    deadline_iso: "2026-12-20T09:00"
+    contact_email: "volunteer@shfb.example"
+    contact_phone: "(408) 555-0142"
+    action_url: "https://www.shfb.org/give-help/volunteer/volunteer-urgent/"
+    quantity_needed: 4
+
+  - source_id: samaritan-house-sm
+    title: "New coats and warm pajamas for kids (ages 6-12)"
+    category: essentials
+    age_group: "6-12"
+    urgency: medium
+    description: "Holiday program seeking new winter coats, pajamas, and socks for children ages 6-12 in San Mateo County."
+    location_name: "Samaritan House San Mateo"
+    address: "4031 Pacific Boulevard, San Mateo, CA 94403"
+    hours_text: "Mon-Fri 09:00-17:00"
+    deadline_iso: "2026-12-21"
+    contact_email: "holiday@samaritanhouse.example"
+    contact_phone: "(650) 555-0177"
+    action_url: "https://samaritanhousesanmateo.org/article/holiday-program-2026/"
+    quantity_needed: 5
+
+  - source_id: sf-firefighters-toys
+    title: "Toy collection at neighborhood fire stations (ages 0-5)"
+    category: toy
+    age_group: "0-5"
+    urgency: medium
+    description: "Drop off new, unwrapped toys for toddlers and preschoolers at participating SF fire stations. Please leave toys in the marked bins."
+    location_name: "SF Fire Station 1"
+    address: "935 Folsom Street, San Francisco, CA 94107"
+    hours_text: "Daily 08:00-20:00"
+    deadline_iso: "2026-12-23"
+    contact_email: "info@sffirefighterstoys.example"
+    contact_phone: "(415) 555-0119"
+    action_url: "https://www.sffirefighterstoys.org/donate1"
+    quantity_needed: 2
+
+  - source_id: family-giving-tree
+    title: "Holiday gift drive: teen headphones and art kits"
+    category: toy
+    age_group: "teens"
+    urgency: medium
+    description: "Family Giving Tree is collecting headphones, sketch kits, and craft sets for teens this holiday season."
+    location_name: "Family Giving Tree Warehouse"
+    address: "606 Valley Way, Milpitas, CA 95035"
+    hours_text: "Mon-Sat 10:00-17:00"
+    deadline_iso: "2026-12-19"
+    contact_email: "holiday@familygivingtree.example"
+    contact_phone: "(408) 555-0163"
+    action_url: "https://familygivingtree.org/our-programs/holiday/public"
+    quantity_needed: 2
+
+  - source_id: boss-eastbay
+    title: "Holiday meal box packing volunteers (Berkeley)"
+    category: volunteer_shift
+    age_group: "all"
+    urgency: medium
+    description: "Pack holiday meal boxes with shelf-stable pantry staples for East Bay families. Great for small groups."
+    location_name: "BOSS Community Center"
+    address: "1918 University Avenue, Berkeley, CA 94704"
+    hours_text: "Weekdays 17:30-19:30; Sat 09:00-13:00"
+    deadline_iso: "2026-12-21T17:30"
+    contact_email: "volunteer@boss.example"
+    contact_phone: "(510) 555-0134"
+    action_url: "https://www.self-sufficiency.org/holiday-giving-at-boss"
+    quantity_needed: 3
+
+  - source_id: sfm-foodbank
+    title: "Canned protein and shelf-stable milk food drive"
+    category: food
+    age_group: "all"
+    urgency: medium
+    description: "Food and fund drive collecting canned tuna, chicken, beans, and shelf-stable milk for Bay Area pantries."
+    location_name: "SF-Marin Food Bank"
+    address: "900 Pennsylvania Avenue, San Francisco, CA 94107"
+    hours_text: "Mon-Fri 08:30-16:30"
+    deadline_iso: "2026-12-22"
+    contact_email: "drives@sfmfoodbank.example"
+    contact_phone: "(415) 555-0155"
+    action_url: "https://funddrives.sfmfoodbank.org/"
+    quantity_needed: 4
+
+  - source_id: marin-clinic-toys
+    title: "Board books and plush toys for pediatric patients (ages 0-5)"
+    category: toy
+    age_group: "0-5"
+    urgency: low
+    description: "Marin Community Clinics toy drive accepting new board books, plush toys, and small sensory toys for pediatric waiting rooms."
+    location_name: "Marin Community Clinics — Novato"
+    address: "6100 Redwood Boulevard, Novato, CA 94945"
+    hours_text: "Mon-Fri 09:00-17:00"
+    deadline_iso: "2026-12-24"
+    contact_email: "toydrive@marinclinic.example"
+    contact_phone: "(415) 555-0188"
+    action_url: "https://www.marinclinic.org/toy-drive/"
+    quantity_needed: 2

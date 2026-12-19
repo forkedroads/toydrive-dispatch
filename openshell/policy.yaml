@@ -1,0 +1,234 @@
+# ToyDrive Dispatch — NVIDIA OpenShell sandbox policy (schema version 1)
+# Validated against OpenShell v0.1.12 policy schema.
+# Default-deny: only the endpoints listed below are reachable from the sandbox.
+#
+# Notes:
+# - Nonprofit source domains are GET/HEAD/OPTIONS only (REST access: read-only).
+# - Amazon / Target registry URLs are never fetched (preserved as action_url links only).
+# - Telegram, inference, optional ScaleDown compression, and the single configured
+#   test SMTP relay are the only non-nonprofit destinations allowed.
+# - Everything else (arbitrary webhooks, raw IP egress, exfil hosts) is denied by default.
+
+version: 1
+
+filesystem_policy:
+  include_workdir: true
+  read_only:
+    - /usr
+    - /lib
+    - /lib64
+    - /bin
+    - /sbin
+    - /etc
+    - /opt
+  read_write:
+    - /sandbox
+    - /agent
+    - /data
+    - /tmp
+    - /var/tmp
+    - /home
+
+landlock:
+  compatibility: best_effort
+
+network_policies:
+  bay_area_nonprofits:
+    name: SF Bay Area nonprofit holiday sources (read-only GET)
+    endpoints:
+      # --- San Francisco ---
+      - host: www.sffirefighterstoys.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: www.glide.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: funddrives.sfmfoodbank.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      # --- Peninsula ---
+      - host: samaritanhousesanmateo.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      # --- South Bay ---
+      - host: www.cityteam.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: www.shfb.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: san-jose-ca.toysfortots.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: familygivingtree.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: www.sacredheartcs.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: www.joeystoydrive.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      # --- East Bay ---
+      - host: alameda-ca.toysfortots.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: www.self-sufficiency.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      - host: www.foodbankccs.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      # --- North Bay ---
+      - host: www.marinclinic.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+      # --- Optional community RSS ---
+      - host: www.reddit.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - path: /usr/bin/python3*
+      - path: /usr/local/bin/python3*
+      - path: /usr/bin/curl
+      - path: /usr/local/bin/curl
+
+  messaging_and_inference:
+    name: Telegram and model inference (OpenRouter free/paid, Meta Model API direct, Google fallback)
+    endpoints:
+      - host: api.telegram.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: full
+      - host: openrouter.ai
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-write
+      - host: api.meta.ai
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-write
+      - host: integrate.api.nvidia.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-write
+      - host: generativelanguage.googleapis.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-write
+      - host: www.googleapis.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: full
+      - host: oauth2.googleapis.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: full
+    binaries:
+      - path: /usr/bin/python3*
+      - path: /usr/local/bin/python3*
+      - path: /usr/bin/curl
+      - path: /usr/bin/node
+      - path: /usr/local/bin/node
+
+  optional_scaledown_compression:
+    name: ScaleDown Tier-1 preprocessing (only used when ENABLE_SCALEDOWN=true)
+    endpoints:
+      - host: api.scaledown.ai
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-write
+    binaries:
+      - path: /usr/bin/python3*
+      - path: /usr/local/bin/python3*
+      - path: /usr/bin/curl
+
+  eventbrite_discovery_feed:
+    name: Eventbrite city/category discovery pages + event details (read-only GET)
+    endpoints:
+      - host: www.eventbrite.com
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - path: /usr/bin/python3*
+      - path: /usr/local/bin/python3*
+      - path: /usr/bin/curl
+
+  geocoding:
+    name: OpenStreetMap Nominatim geocoding for on-demand area search (read-only GET)
+    endpoints:
+      - host: nominatim.openstreetmap.org
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - path: /usr/bin/python3*
+      - path: /usr/local/bin/python3*
+      - path: /usr/bin/curl
+
+  idealist_volunteer_feed:
+    name: Idealist public volunteer search index (read-only GET JSON; VolunteerMatch catalog)
+    endpoints:
+      - host: nsv3auess7-dsn.algolia.net
+        port: 443
+        protocol: rest
+        enforcement: enforce
+        access: read-only
+    binaries:
+      - path: /usr/bin/python3*
+      - path: /usr/local/bin/python3*
+      - path: /usr/bin/curl
+
+  test_smtp_relay:
+    name: Single configured test-only SMTP relay (never a nonprofit mail server)
+    endpoints:
+      # SMTP sends the banner first and STARTTLS happens inside the session, so omit
+      # protocol and relay bytes with tls: skip (OpenShell docs: "For a protocol in
+      # which the server sends first, such as SMTP, set tls: skip").
+      - host: smtp-relay.brevo.com
+        port: 2525
+        tls: skip
+    binaries:
+      - path: /usr/bin/python3*
+      - path: /usr/local/bin/python3*

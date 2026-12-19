@@ -1,0 +1,176 @@
+sources:
+  # --- San Francisco ---
+  - id: sf-firefighters-toys
+    name: SF Firefighters Toy Program
+    url: https://www.sffirefighterstoys.org/donate1
+    kind: html
+    region: San Francisco
+    neighborhood: Bayview / Citywide SF Fire Stations
+    enabled: true
+  - id: glide-sf
+    name: GLIDE Memorial Church — Holiday Season
+    url: https://www.glide.org/support-glide-this-holiday-season/
+    kind: html
+    region: San Francisco
+    neighborhood: Tenderloin, San Francisco
+    enabled: true
+  - id: sfm-foodbank
+    name: SF-Marin Food Bank — Food & Fund Drives
+    url: https://funddrives.sfmfoodbank.org/
+    kind: html
+    region: San Francisco
+    neighborhood: San Francisco & Marin
+    enabled: true
+
+  # --- Peninsula ---
+  - id: samaritan-house-sm
+    name: Samaritan House San Mateo — Holiday Program 2026
+    url: https://samaritanhousesanmateo.org/article/holiday-program-2026/
+    kind: html
+    region: Peninsula
+    neighborhood: San Mateo County
+    enabled: true
+
+  # --- South Bay ---
+  - id: cityteam-sj
+    name: CityTeam San Jose Holiday Giving
+    url: https://www.cityteam.org/get-involved/sj-holiday-giving
+    kind: html
+    region: South Bay
+    neighborhood: North San Jose
+    enabled: true
+  - id: shfb-urgent
+    name: Second Harvest of Silicon Valley — Urgent Volunteer Needs
+    url: https://www.shfb.org/give-help/volunteer/volunteer-urgent/
+    kind: html
+    region: South Bay
+    neighborhood: Santa Clara & San Mateo Counties
+    enabled: true
+  - id: tft-santa-clara
+    name: Toys for Tots — Santa Clara County
+    url: https://san-jose-ca.toysfortots.org/
+    kind: html
+    region: South Bay
+    neighborhood: Central San Jose
+    enabled: true
+  - id: family-giving-tree
+    name: Family Giving Tree — Holiday Drop-Off
+    url: https://familygivingtree.org/our-programs/holiday/public
+    kind: html
+    region: South Bay
+    neighborhood: North San Jose / Bay Area-Wide
+    enabled: true
+  - id: sacred-heart-cs
+    name: Sacred Heart Community Service — Donate Items
+    url: https://www.sacredheartcs.org/donate-items
+    kind: html
+    region: South Bay
+    neighborhood: Downtown San Jose
+    enabled: true
+  - id: joeys-toy-drive
+    name: Joey's Toy Drive — Santa Clara Locations
+    url: https://www.joeystoydrive.org/locations/santa-clara
+    kind: html
+    region: South Bay
+    neighborhood: Santa Clara
+    enabled: true
+
+  # --- East Bay ---
+  - id: tft-alameda
+    name: Toys for Tots — Alameda County
+    url: https://alameda-ca.toysfortots.org/
+    kind: html
+    region: East Bay
+    neighborhood: Oakland / Alameda County
+    enabled: true
+  - id: boss-eastbay
+    name: BOSS — Holiday Giving (East Bay)
+    url: https://www.self-sufficiency.org/holiday-giving-at-boss
+    kind: html
+    region: East Bay
+    neighborhood: Berkeley / Alameda County
+    enabled: true
+  - id: foodbank-ccs
+    name: Food Bank of Contra Costa and Solano — Food Drives
+    url: https://www.foodbankccs.org/give-help/give-food/host-a-drive/
+    kind: html
+    region: East Bay
+    neighborhood: Concord / Contra Costa & Solano
+    enabled: true
+
+  # --- North Bay ---
+  - id: marin-clinic-toys
+    name: Marin Community Clinics — Holiday Toy Drive
+    url: https://www.marinclinic.org/toy-drive/
+    kind: html
+    region: North Bay
+    neighborhood: Novato / Marin County
+    enabled: true
+
+  # --- Idealist live volunteer feed (VolunteerMatch merged into Idealist) ---
+  # kind: idealist queries Idealist's public search index (newest ONSITE/HYBRID
+  # listings around each region center) and returns pre-mapped volunteer_shift needs.
+  - id: idealist-sf
+    name: Idealist — San Francisco Volunteer Opportunities
+    url: https://www.idealist.org/en/volunteer-in-san-francisco-ca
+    kind: idealist
+    region: San Francisco
+    neighborhood: San Francisco
+    enabled: true
+  - id: idealist-peninsula
+    name: Idealist — Peninsula Volunteer Opportunities
+    url: https://www.idealist.org/en/volunteer-in-san-mateo-ca
+    kind: idealist
+    region: Peninsula
+    neighborhood: San Mateo County / Peninsula
+    enabled: true
+  - id: idealist-south-bay
+    name: Idealist — South Bay Volunteer Opportunities
+    url: https://www.idealist.org/en/volunteer-in-san-jose-ca
+    kind: idealist
+    region: South Bay
+    neighborhood: San Jose / Santa Clara County
+    enabled: true
+  - id: idealist-east-bay
+    name: Idealist — East Bay Volunteer Opportunities
+    url: https://www.idealist.org/en/volunteer-in-oakland-ca
+    kind: idealist
+    region: East Bay
+    neighborhood: Oakland / East Bay
+    enabled: true
+  - id: idealist-north-bay
+    name: Idealist — North Bay Volunteer Opportunities
+    url: https://www.idealist.org/en/volunteer-in-santa-rosa-ca
+    kind: idealist
+    region: North Bay
+    neighborhood: Santa Rosa / North Bay
+    enabled: true
+  # --- Eventbrite discovery (structured feed kind: eventbrite; public search pages, no API) ---
+  - id: eventbrite-sj-charity
+    name: Eventbrite — San Jose Charity and Causes
+    url: https://www.eventbrite.com/d/ca--san-jose/charity-and-causes/
+    kind: eventbrite
+    region: South Bay
+    neighborhood: San Jose
+    enabled: true
+  - id: eventbrite-sf-toy-drive
+    name: Eventbrite — San Francisco Toy Drive
+    url: https://www.eventbrite.com/d/ca--san-francisco/toy-drive/
+    kind: eventbrite
+    region: San Francisco
+    neighborhood: San Francisco
+    enabled: true
+  - id: eventbrite-sf-charity
+    name: Eventbrite — San Francisco Charity and Causes
+    url: https://www.eventbrite.com/d/ca--san-francisco/charity-and-causes/
+    kind: eventbrite
+    region: San Francisco
+    neighborhood: San Francisco
+    enabled: true
+  - id: eventbrite-oakland-charity
+    name: Eventbrite — Oakland Charity and Causes
+    url: https://www.eventbrite.com/d/ca--oakland/charity-and-causes/
+    kind: eventbrite
+    region: East Bay
+    neighborhood: Oakland
+    enabled: true

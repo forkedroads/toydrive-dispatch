@@ -1,0 +1,25 @@
+user:
+  display_name: "VJ Ram"
+  telegram_user_id: "9017865256"
+  home_area: "South San Jose, CA"
+  preferred_regions:
+    - South Bay
+    - Peninsula
+    - San Francisco
+    - East Bay
+    - North Bay
+  timezone: "America/Los_Angeles"
+  preferred_categories:
+    - toy
+    - volunteer_shift
+    - essentials
+  availability_windows:
+    - "Saturday 09:00-13:00"
+    - "Sunday 09:00-13:00"
+    - "Weekdays 17:30-19:30"
+  notify_urgencies:
+    - high
+    - medium
+  quiet_hours:
+    start: "21:00"
+    end: "08:00"

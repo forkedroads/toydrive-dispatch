@@ -1,0 +1,18 @@
+[Unit]
+Description=OpenClaw Gateway (Private / Tailscale Only)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=forkedroads
+WorkingDirectory=/workspace/toydrive-dispatch
+Environment=HOME=/data/home
+Environment=PATH=/data/home/.npm-global/bin:/data/home/.local/share/pnpm:/data/home/.local/share/pnpm/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=/workspace/toydrive-dispatch/.env
+ExecStart=/usr/local/bin/openclaw gateway run
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

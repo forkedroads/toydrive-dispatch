@@ -1,0 +1,36 @@
+<section class="outbox-list" aria-label="Test Outbox">
+  <div class="section-intro">
+    <h2>Test Outbox</h2>
+    <p>Every real email sent by this app goes <strong>only</strong> to the hard-coded
+      <code>TEST_RECIPIENT_EMAIL</code>. Intended nonprofits are never emailed.</p>
+  </div>
+
+  {% if outbox %}
+    {% for mail in outbox %}
+    <article class="card outbox-card">
+      <div class="card-top">
+        <span class="badge badge-sink">TEST SINK</span>
+        <span class="muted timestamp">{{ mail.sent_at }}</span>
+      </div>
+      <h3 class="mail-subject">{{ mail.subject_sent }}</h3>
+      <dl class="details">
+        <div><dt>Actual recipient</dt><dd class="recipient">{{ mail.actual_recipient }}</dd></div>
+        <div><dt>Intended org</dt><dd>{{ mail.intended_org }}</dd></div>
+        <div><dt>Scraped contact (not emailed)</dt><dd>{{ mail.intended_contact or "None listed" }}</dd></div>
+        <div><dt>SMTP Message-ID</dt><dd><code class="msgid">{{ mail.smtp_message_id or "—" }}</code></dd></div>
+      </dl>
+      <details class="mail-body">
+        <summary>View sent body</summary>
+        <pre>{{ mail.body_sent }}</pre>
+      </details>
+    </article>
+    {% endfor %}
+  {% else %}
+    <div class="empty-state">
+      <p class="empty-emoji" aria-hidden="true">📭</p>
+      <h2>No test emails sent yet</h2>
+      <p>Create a draft with <code>create-draft</code>, then approve it with
+        <code>send-draft --draft-id N --confirm</code> to see it here.</p>
+    </div>
+  {% endif %}
+</section>
