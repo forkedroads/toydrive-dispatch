@@ -6,6 +6,8 @@ Always-on OpenClaw agent for holiday toy drives, food pantries, and urgent volun
 
 **Privacy and safety:** no actual emails are sent to nonprofits, and no personal information is used for testing. The mailer has no recipient parameter and can only deliver to a dedicated `TEST_RECIPIENT_EMAIL` test inbox; demo data is clearly labeled `[DEMO SEED]` and personal details are redacted in the demo video.
 
+**Architecture overview / landing page:** https://forkedroads.github.io/toydrive-dispatch/
+
 1. **Shared Needs Board** — mobile-first FastAPI + Jinja2 + HTMX web board backed by SQLite (WAL) with region/category/urgency filters (**volunteer shifts hidden by default**, `?show_volunteers=1` reveals them), claims, drop-off / release actions, a Test Outbox, and a Security Log. Deployed as a private token link, not a public URL.
 2. **Live Calendar Events (Google Calendar)** — claiming creates a real event on a dedicated Google Calendar (tentative = slot blocked) via a service account that can access only that calendar; “Org accepted” flips it to confirmed, releasing deletes it, and Telegram/board buttons link straight to the event. An RFC 5545 `.ics` file (24-hour `VALARM`) remains as fallback if calendar sync is unavailable.
 3. **Approval-Gated Volunteer Emails (Test Sink Only)** — drafts written in the user's own voice per `config/email_style.md` (not the bot's chat voice), previewed with Approve/Cancel buttons, and sent **exclusively** to the configured `TEST_RECIPIENT_EMAIL` after explicit `--confirm` approval. Never to a real nonprofit.

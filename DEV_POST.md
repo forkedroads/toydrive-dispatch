@@ -166,8 +166,8 @@ OpenShell feedback survey: https://dev.to/survey/openshell-feedback-survey-9c7db
 
 ## Setup
 
-Repository: https://github.com/forkedroads/toydrive-dispatch
-(full reproduction details in the repo README; summary below)
+Landing page / architecture overview: https://forkedroads.github.io/toydrive-dispatch/
+(source repository is linked from the landing page; full reproduction details in the repo README; summary below)
 
 ```bash
 git clone https://github.com/forkedroads/toydrive-dispatch.git && cd toydrive-dispatch
