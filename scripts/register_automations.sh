@@ -4,17 +4,25 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OPENCLAW_BIN="${OPENCLAW_BIN:-openclaw}"
+CONFIG_DIR="${TOYDRIVE_CONFIG_DIR:-$REPO_ROOT}"
 
 # Load TELEGRAM_ALLOWED_USER_ID (and other env) without printing secrets.
-if [[ -f "$REPO_ROOT/.env" ]]; then
+if [[ -f "$CONFIG_DIR/.env" ]]; then
   set -a
   # shellcheck disable=SC1091
-  source "$REPO_ROOT/.env"
+  source "$CONFIG_DIR/.env"
   set +a
 fi
 
 ALLOWED_USER_ID="${TELEGRAM_ALLOWED_USER_ID:?TELEGRAM_ALLOWED_USER_ID must be set in .env}"
 JOB_NAME="${TOYDRIVE_JOB_NAME:-toydrive-fetch-3h}"
+
+# Timezone + metro come from the wizard-generated config (no hard-coded city/tz).
+TZ_NAME="$(grep -E '^[[:space:]]+timezone:' "$CONFIG_DIR/config/preferences.yaml" 2>/dev/null | head -1 | sed -E 's/^[^:]+:[[:space:]]*//; s/^["'\'']//; s/["'\'']$//')"
+[[ -n "$TZ_NAME" ]] || TZ_NAME="America/Los_Angeles"
+METRO="$(sed -n 's/^metro:[[:space:]]*//p' "$CONFIG_DIR/config/regions.yaml" 2>/dev/null | head -1)"
+[[ -n "$METRO" ]] || METRO="local"
+AGENT_NAME="${TOYDRIVE_AGENT_NAME:-toydrive-dispatch}"
 
 # Remove an existing job with the same name so re-running is idempotent.
 if command -v python3 >/dev/null 2>&1; then
@@ -38,12 +46,12 @@ fi
 # Run every 3 hours during local waking hours; stay silent if nothing new.
 "$OPENCLAW_BIN" automations add \
   --name "$JOB_NAME" \
-  --description "Fetch SF Bay Area holiday sources every 3h; silent unless new preference-matching needs are inserted." \
+  --description "Fetch ${METRO} holiday sources every 3h; silent unless new preference-matching needs are inserted." \
   --every 3h \
   --active-hours-start 08:00 \
   --active-hours-end 21:00 \
-  --active-hours-timezone America/Los_Angeles \
-  --agent toydrive-dispatch \
+  --active-hours-timezone "$TZ_NAME" \
+  --agent "$AGENT_NAME" \
   --session isolated \
   --announce \
   --channel telegram \

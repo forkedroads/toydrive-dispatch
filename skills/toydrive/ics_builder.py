@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-PRODID = "-//ToyDrive Dispatch//Bay Area Holiday Needs//EN"
+PRODID = "-//ToyDrive Dispatch//Holiday Needs//EN"
 
 
 def escape_text(value: str) -> str:

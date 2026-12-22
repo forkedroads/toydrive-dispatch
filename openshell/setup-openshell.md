@@ -1,4 +1,8 @@
-# NVIDIA OpenShell Setup (as deployed on InstaBox, 2026-12-18)
+# NVIDIA OpenShell Setup (reference from the original InstaBox deployment, 2026-12-18)
+
+> The setup wizard now generates `openshell/policy.yaml` for your own sources/models/SMTP and
+> `openclaw.models.json` for your chosen model chain; `./setup.sh --deploy instabox` renders the
+> config below with your VM's actual user, paths, and generated policy. Use this page as background.
 
 OpenClaw routes agent tool execution (`exec`, file tools) through the OpenShell sandbox
 backend plugin `@openclaw/openshell-sandbox` with the default-deny policy in
@@ -17,7 +21,7 @@ backend plugin `@openclaw/openshell-sandbox` with the default-deny policy in
    systemd *user* service at `https://127.0.0.1:17670`):
 
    ```bash
-   sudo loginctl enable-linger forkedroads
+   sudo loginctl enable-linger "$APP_USER"   # deploy script uses the VM user (e.g. dev)
    export XDG_RUNTIME_DIR=/run/user/$(id -u)
    export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
    curl -LsSf https://raw.githubusercontent.com/NVIDIA/OpenShell/main/install.sh \
@@ -84,7 +88,7 @@ backend plugin `@openclaw/openshell-sandbox` with the default-deny policy in
            "config": {
              "from": "toydrive-sandbox:latest",
              "mode": "mirror",
-             "policy": "/workspace/toydrive-dispatch/openshell/policy.yaml"
+             "policy": "/data/home/toydrive-dispatch/openshell/policy.yaml"
            }
          }
        }

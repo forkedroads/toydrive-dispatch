@@ -28,7 +28,12 @@ import ics_builder
 API_BASE = "https://www.googleapis.com/calendar/v3"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 SCOPE = "https://www.googleapis.com/auth/calendar.events"
-TIMEZONE = "America/Los_Angeles"
+def timezone_name() -> str:
+    return (os.environ.get("TOYDRIVE_TIMEZONE") or "").strip() or "America/Los_Angeles"
+
+
+# Backwards-compatible module constant (prefer timezone_name()).
+TIMEZONE = timezone_name()
 
 
 def calendar_id() -> str:
@@ -143,8 +148,8 @@ def build_event_body(
         "status": status if status in ("tentative", "confirmed") else "tentative",
         "location": str(need.get("address") or need.get("location_name") or ""),
         "description": "\n".join(lines),
-        "start": {"dateTime": start.isoformat(), "timeZone": TIMEZONE},
-        "end": {"dateTime": end.isoformat(), "timeZone": TIMEZONE},
+        "start": {"dateTime": start.isoformat(), "timeZone": timezone_name()},
+        "end": {"dateTime": end.isoformat(), "timeZone": timezone_name()},
         "reminders": {
             "useDefault": False,
             "overrides": [{"method": "popup", "minutes": 1440}],

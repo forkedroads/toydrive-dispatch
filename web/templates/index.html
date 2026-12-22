@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}ToyDrive Dispatch — Bay Area Needs Board{% endblock %}
+{% block title %}ToyDrive Dispatch — {{ metro }} Needs Board{% endblock %}
 
 {% block content %}
 <header class="board-header">
@@ -7,7 +7,7 @@
     <span class="brand-mark" aria-hidden="true">🎁</span>
     <div>
       <h1>ToyDrive Dispatch</h1>
-      <p class="tagline">SF Bay Area holiday needs &amp; volunteer shifts</p>
+      <p class="tagline">{{ metro }} holiday needs &amp; volunteer shifts</p>
     </div>
   </div>
   <div class="pin-box">
@@ -32,7 +32,7 @@
   <section class="filter-block" aria-label="Filters">
     <div class="pills-scroll">
       <a class="filter-pill {% if not region %}active{% endif %}"
-         href="/?tab=needs&category={{ category|urlencode }}&urgency={{ urgency|urlencode }}&status={{ status }}{{ vol_qs }}">All Bay Area</a>
+         href="/?tab=needs&category={{ category|urlencode }}&urgency={{ urgency|urlencode }}&status={{ status }}{{ vol_qs }}">{{ all_label }}</a>
       {% for r in regions %}
       <a class="filter-pill {% if region == r %}active{% endif %}"
          href="/?tab=needs&region={{ r|urlencode }}&category={{ category|urlencode }}&urgency={{ urgency|urlencode }}&status={{ status }}{{ vol_qs }}">{{ r }}</a>
@@ -82,7 +82,7 @@
   <section class="empty-state">
     <p class="empty-emoji" aria-hidden="true">🔎</p>
     <h2>No needs match these filters</h2>
-    <p>Try “All Bay Area”, clear the urgency filter, or run a fetch to refresh sources.{% if not show_volunteers %} Volunteer shifts are currently hidden — tap “Show volunteer shifts” above to include them.{% endif %}</p>
+    <p>Try “{{ all_label }}”, clear the urgency filter, or run a fetch to refresh sources.{% if not show_volunteers %} Volunteer shifts are currently hidden — tap “Show volunteer shifts” above to include them.{% endif %}</p>
   </section>
   {% endif %}
 
@@ -112,6 +112,6 @@
 </main>
 
 <footer class="board-footer">
-  <p>Test-only email sink · Hard-coded <code>TEST_RECIPIENT_EMAIL</code> · No real nonprofit is ever contacted.</p>
+  <p>Test-only email sink · Hard-coded <code>TEST_RECIPIENT_EMAIL</code> · No actual emails are sent to nonprofits · No personal information is used for testing.</p>
 </footer>
 {% endblock %}

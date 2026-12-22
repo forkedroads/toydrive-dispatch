@@ -5,12 +5,12 @@ Wants=network-online.target
 
 [Service]
 Type=simple
-User=forkedroads
-WorkingDirectory=/workspace/toydrive-dispatch
-Environment=HOME=/data/home
-Environment=PATH=/data/home/.npm-global/bin:/data/home/.local/share/pnpm:/data/home/.local/share/pnpm/bin:/usr/local/bin:/usr/bin:/bin
-EnvironmentFile=/workspace/toydrive-dispatch/.env
-ExecStart=/usr/local/bin/openclaw gateway run
+User=__APP_USER__
+WorkingDirectory=__REPO_DIR__
+Environment=HOME=__APP_HOME__
+Environment=PATH=__APP_HOME__/.local/bin:__APP_HOME__/.npm-global/bin:__APP_HOME__/.local/share/pnpm:__APP_HOME__/.local/share/pnpm/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=__REPO_DIR__/.env
+ExecStart=__OPENCLAW_BIN__ gateway run
 Restart=always
 RestartSec=5
 

@@ -72,10 +72,10 @@ on send; don't add any prefix yourself.
 
 Subject: `Volunteering for Saturday pantry shift (Dec 20)`
 
-> Hi Second Harvest team,
+> Hi [organization] team,
 >
-> I saw your Saturday pantry volunteer shift in San Jose and I'd love to
-> help out. I'm based in South San Jose and I'm available Saturday
+> I saw your Saturday pantry volunteer shift on your page and I'd love to
+> help out. I'm based in [user.home_area] and I'm available Saturday
 > morning (9:00–1:00), which looks like it lines up with the shift.
 >
 > Is that slot still open, and is there a signup form or anything I
@@ -84,8 +84,8 @@ Subject: `Volunteering for Saturday pantry shift (Dec 20)`
 > Thanks for putting this together.
 >
 > Best,
-> VJ Ram
+> [user.display_name]
 
 The sign-off name must come from `config/preferences.yaml`
-(`user.display_name`, currently "VJ Ram") before drafting — never invent
-a different name.
+(`user.display_name`), and the home area from `user.home_area` — never
+invent a different name or reuse an example city/person.

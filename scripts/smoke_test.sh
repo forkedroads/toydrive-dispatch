@@ -38,7 +38,7 @@ for part in sys.argv[1].split("."):
 print(data)' "$1"
 }
 
-echo "[1/8] init-db"
+echo "  ✓ [1/8] init-db"
 # Self-contained: seed a throwaway sources file with the fixture source so
 # the smoke test passes on any generated config (wizard setups have no
 # curated cityteam-sj source).
@@ -54,12 +54,12 @@ sources:
 YAML
 "$PY" "$CLI" init-db --seed-config "$TMP_DIR/sources.yaml" >/dev/null
 
-echo "[2/8] fetch fixture"
+echo "  ✓ [2/8] fetch fixture"
 FETCH_JSON="$("$PY" "$CLI" fetch --source-id cityteam-sj --fixture tests/fixtures/sample_cityteam.html)"
 CHANGED="$(echo "$FETCH_JSON" | json_field changed_sources)"
 [[ "$CHANGED" != "[]" ]] || { echo "FAIL: expected changed source from fixture"; exit 1; }
 
-echo "[3/8] upsert need"
+echo "  ✓ [3/8] upsert need"
 UPSERT_JSON="$(cat <<'JSON' | "$PY" "$CLI" upsert-needs --stdin-json
 [
   {
@@ -81,18 +81,18 @@ JSON
 )"
 NEED_ID="$(echo "$UPSERT_JSON" | json_field inserted_ids.0)"
 
-echo "[4/8] claim need #$NEED_ID"
+echo "  ✓ [4/8] claim need #$NEED_ID"
 CLAIM_JSON="$("$PY" "$CLI" claim --need-id "$NEED_ID" --claimer "Smoke Tester" --qty 1)"
 CLAIM_ID="$(echo "$CLAIM_JSON" | json_field claim_id)"
 
-echo "[5/8] make-ics"
+echo "  ✓ [5/8] make-ics"
 ICS_JSON="$("$PY" "$CLI" make-ics --need-id "$NEED_ID")"
 ICS_PATH="$(echo "$ICS_JSON" | json_field ics_path)"
 [[ -f "$ICS_PATH" ]] || { echo "FAIL: ics file missing at $ICS_PATH"; exit 1; }
 grep -q "BEGIN:VCALENDAR" "$ICS_PATH" || { echo "FAIL: invalid ics"; exit 1; }
 grep -q "TRIGGER:-PT24H" "$ICS_PATH" || { echo "FAIL: missing VALARM"; exit 1; }
 
-echo "[6/8] create draft (no send)"
+echo "  ✓ [6/8] create draft (no send)"
 DRAFT_JSON="$("$PY" "$CLI" create-draft --need-id "$NEED_ID" \
   --intended-org "CityTeam San Jose" \
   --intended-contact "holiday@cityteam.org" \
@@ -101,7 +101,7 @@ DRAFT_JSON="$("$PY" "$CLI" create-draft --need-id "$NEED_ID" \
 DRAFT_ID="$(echo "$DRAFT_JSON" | json_field draft_id)"
 [[ "$DRAFT_ID" -ge 1 ]] || { echo "FAIL: draft not created"; exit 1; }
 
-echo "[7/8] start web board + verify GET /health"
+echo "  ✓ [7/8] start web board + verify GET /health"
 PORT="$("$PY" -c 'import socket
 s = socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1]); s.close()')"
 "$PY" -m uvicorn web.app:app --host 127.0.0.1 --port "$PORT" >"$TMP_DIR/uvicorn.log" 2>&1 &
@@ -116,10 +116,10 @@ done
 [[ -n "$HEALTH" ]] || { echo "FAIL: /health did not respond"; cat "$TMP_DIR/uvicorn.log"; exit 1; }
 echo "$HEALTH" | grep -q '"status":"ok"' || { echo "FAIL: bad /health: $HEALTH"; exit 1; }
 
-echo "[8/8] verify board renders and .ics downloads"
+echo "  ✓ [8/8] verify board renders and .ics downloads"
 curl -fsS "http://127.0.0.1:$PORT/?tab=needs" | grep -q "Unwrapped STEM kits" || { echo "FAIL: board missing need"; exit 1; }
 curl -fsS -D "$TMP_DIR/ics_headers.txt" -o "$TMP_DIR/download.ics" "http://127.0.0.1:$PORT/needs/$NEED_ID/calendar.ics"
 grep -qi "content-type: text/calendar" "$TMP_DIR/ics_headers.txt" || { echo "FAIL: ics content-type"; exit 1; }
 grep -q "BEGIN:VCALENDAR" "$TMP_DIR/download.ics" || { echo "FAIL: downloaded ics invalid"; exit 1; }
 
-echo "SMOKE TEST PASSED (need=$NEED_ID claim=$CLAIM_ID draft=$DRAFT_ID ics=$ICS_PATH)"
+echo "  ✓ SMOKE TEST PASSED (need=$NEED_ID claim=$CLAIM_ID draft=$DRAFT_ID)"

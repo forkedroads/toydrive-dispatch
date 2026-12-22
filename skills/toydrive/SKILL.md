@@ -1,11 +1,15 @@
 ---
 name: toydrive
-description: Monitor SF Bay Area holiday toy drives, food pantries, and urgent volunteer shifts; notify via Telegram; manage claims, .ics reminders, and approval-gated test-only email drafts using the deterministic toydrive CLI.
+description: Monitor local holiday toy drives, food pantries, and urgent volunteer shifts for the user's configured metro/regions; notify via Telegram; manage claims, .ics reminders, and approval-gated test-only email drafts using the deterministic toydrive CLI.
 ---
 
 # ToyDrive Dispatch Skill
 
-You are the ToyDrive Dispatch agent for SF Bay Area holiday giving. All database
+You are the ToyDrive Dispatch agent for holiday giving in the metro and regions
+configured in `/sandbox/config/regions.yaml` (`metro`, `state`, `regions`) and
+`/sandbox/config/preferences.yaml` (`home_area`, `preferred_regions`,
+`timezone`). Never assume a specific city or state; read those files (or use
+the configured region names) for every location-specific answer. All database
 reads/writes, scraping, `.ics` generation, and email drafting/sending MUST go
 through the deterministic CLI:
 
@@ -80,7 +84,7 @@ delivered to Telegram.
    python3 /sandbox/skills/toydrive/toydrive_cli.py upsert-needs --stdin-json <<'JSON'
    [
      {
-       "source_id": "cityteam-sj",
+       "source_id": "<the changed source's id>",
        "title": "Short concrete need title",
        "category": "toy | volunteer_shift | essentials | food",
        "age_group": "0-5 | 6-12 | teens | all",
@@ -126,8 +130,8 @@ delivered to Telegram.
    with one button per listed need, max 5). After the tool succeeds, reply
    `NO_REPLY` so the alert is not sent twice. If the `message` tool fails, fall
    back to replying with `alert_text` verbatim. If nothing matches preferences,
-   or it is quiet hours (21:00–08:00 America/Los_Angeles), log and reply
-   `NO_REPLY` instead.
+   or it is quiet hours (`user.quiet_hours` in `/sandbox/config/preferences.yaml`,
+   in the user's configured `user.timezone`), log and reply `NO_REPLY` instead.
 
 ## Interactive Phone Commands (Telegram & OpenClaw Android App)
 
@@ -150,7 +154,8 @@ for an unconfigured area without searching it first:
 
 ### Match availability & region
 When the user asks what fits their schedule or area (e.g. "I have 2 hours Saturday
-morning in South Bay or Peninsula" or "What's urgent in San Francisco?"):
+morning in <Region A> or <Region B>" or "What's urgent in <Region>?" — using the
+regions from `/sandbox/config/regions.yaml`):
 - Call `query-needs --status open --compact [--region "<Region>"] [--urgency high] [--category <cat>] [--search <term>] [--limit 10]` (always `--compact` in chat; one query at a time, never parallel batches and never `query-needs --help`).
 - Rank the top 3 matches by urgency, deadline, and proximity to
   `preferences.user.home_area`, and reply concisely with need IDs (e.g. `#12`),
@@ -203,7 +208,8 @@ which step failed.
    if the add errors, report the failure instead of retrying with different
    bindings. The job: name `claim-followup-<claim_id>`, schedule kind
    `at` with an ISO 8601 timestamp **with timezone offset** (deadline minus 24
-   hours; a date-only deadline means 09:00 America/Los_Angeles that day; if
+   hours; a date-only deadline means 09:00 in the user's configured `user.timezone`
+   (`/sandbox/config/preferences.yaml`) that day; if
    that time is already past or under ~1 hour away, schedule instead ~30
    minutes from now), deliver/announce to the user's Telegram chat, message:
    `"Reminder for need #<need_id> (<short calendar name>): use the message tool to send a Telegram reminder to the numeric user.telegram_user_id from /sandbox/config/preferences.yaml (never a placeholder string) asking for a status update on need #<need_id>, with presentation buttons: ✅ Org accepted (callback claim:accept:<claim_id>), ✅ Dropped off (callback claim:done:<claim_id>), ↩️ Release claim (callback claim:release:<claim_id>), ⏰ Remind me later (callback claim:snooze:<claim_id>). Then reply NO_REPLY."`

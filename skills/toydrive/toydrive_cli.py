@@ -38,27 +38,65 @@ except Exception:  # pragma: no cover
 # --------------------------------------------------------------------------- #
 # Environment / paths / DB helpers
 # --------------------------------------------------------------------------- #
+# key file name under keys/ -> environment variable it feeds at load time.
+KEY_FILE_ENV_VARS: dict[str, str] = {
+    "openrouter": "OPENROUTER_API_KEY",
+    "meta_model": "MODEL_API_KEY",
+    "gemini_key": "GEMINI_API_KEY",
+    "custom_model": "CUSTOM_MODEL_API_KEY",
+    "scaledown": "SCALEDOWN_API_KEY",
+    "telegram": "TELEGRAM_BOT_TOKEN",
+    "smtp_username": "SMTP_USERNAME",
+    "smtp_password": "SMTP_PASSWORD",
+    "instabox": "INSTABOX_API_KEY",
+}
+
+
+def config_dir() -> Path:
+    """Config root: TOYDRIVE_CONFIG_DIR when set (wizard --out), else REPO_ROOT."""
+    raw = (os.environ.get("TOYDRIVE_CONFIG_DIR") or "").strip()
+    return Path(raw).expanduser() if raw else REPO_ROOT
+
+
 def load_dotenv() -> None:
-    """Load REPO_ROOT/.env into os.environ without overriding existing vars."""
+    """Load .env and map keys/<name> files into os.environ without overriding existing vars."""
     if os.environ.get("TOYDRIVE_SKIP_DOTENV") == "1":
         return
-    env_file = REPO_ROOT / ".env"
-    if not env_file.is_file():
-        return
-    try:
-        for raw_line in env_file.read_text(encoding="utf-8").splitlines():
-            line = raw_line.strip()
-            if not line or line.startswith("#") or "=" not in line:
+    cfg = config_dir()
+    env_file = cfg / ".env"
+    if not env_file.is_file() and cfg != REPO_ROOT:
+        env_file = REPO_ROOT / ".env"
+    if env_file.is_file():
+        try:
+            for raw_line in env_file.read_text(encoding="utf-8").splitlines():
+                line = raw_line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, _, value = line.partition("=")
+                key = key.strip()
+                value = value.strip()
+                if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+                    value = value[1:-1]
+                if key and key not in os.environ:
+                    os.environ[key] = value
+        except OSError:
+            pass
+    keys_dir = cfg / "keys"
+    if not keys_dir.is_dir() and cfg != REPO_ROOT:
+        keys_dir = REPO_ROOT / "keys"
+    if keys_dir.is_dir():
+        for name, env_name in KEY_FILE_ENV_VARS.items():
+            if (os.environ.get(env_name) or "").strip():
                 continue
-            key, _, value = line.partition("=")
-            key = key.strip()
-            value = value.strip()
-            if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
-                value = value[1:-1]
-            if key and key not in os.environ:
-                os.environ[key] = value
-    except OSError:
-        pass
+            key_path = keys_dir / name
+            if not key_path.is_file():
+                continue
+            try:
+                value = key_path.read_text(encoding="utf-8").strip()
+            except OSError:
+                continue
+            if value:
+                os.environ[env_name] = value
 
 
 def db_path() -> str:
@@ -944,6 +982,28 @@ def log_security_event(
 def seed_demo(conn: sqlite3.Connection, config_path: str | Path) -> dict:
     data = _load_yaml(config_path) or {}
     needs = data.get("needs") or []
+    # Demo needs are clearly labeled and must work for any metro: create
+    # placeholder sources for any referenced source_id that isn't configured
+    # (e.g. a wizard-generated Austin setup). Existing real sources are kept.
+    existing = {row["id"] for row in conn.execute("SELECT id FROM sources").fetchall()}
+    placeholders: dict[str, dict] = {}
+    for need in needs:
+        if not isinstance(need, dict):
+            continue
+        source_id = str(need.get("source_id") or "").strip()
+        if source_id and source_id not in existing and source_id not in placeholders:
+            location = str(need.get("location_name") or source_id).strip()
+            placeholders[source_id] = {
+                "id": source_id,
+                "name": f"[DEMO] {location}",
+                "url": f"https://demo.invalid/{source_id}",
+                "kind": "demo",
+                "region": "Sample",
+                "neighborhood": "Sample data",
+                "enabled": False,
+            }
+    if placeholders:
+        upsert_sources(conn, list(placeholders.values()))
     prepared = []
     for need in needs:
         item = dict(need)
@@ -1273,7 +1333,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--total-new", type=int, default=None, help="Total new needs, for the '...and N more' line")
 
     p = sub.add_parser("seed-demo", help="Insert clearly-labeled curated demo needs")
-    p.add_argument("--config", default=str(REPO_ROOT / "config" / "demo_needs.yaml"))
+    p.add_argument("--config", default=str(config_dir() / "config" / "demo_needs.yaml"))
 
     return parser
 

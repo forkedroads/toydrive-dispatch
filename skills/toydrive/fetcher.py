@@ -25,9 +25,21 @@ import httpx
 from bs4 import BeautifulSoup
 
 USER_AGENT = (
-    "ToyDriveDispatch/1.2 (SF Bay Area community holiday needs monitor; polite; "
+    "ToyDriveDispatch/1.2 (local community holiday needs monitor; polite; "
     "+https://github.com/toydrive-dispatch)"
 )
+
+
+def _configured_timezone() -> str:
+    return (os.environ.get("TOYDRIVE_TIMEZONE") or "").strip() or "America/Los_Angeles"
+
+
+def _configured_area_label() -> str:
+    return (os.environ.get("TOYDRIVE_METRO") or "").strip() or "your area"
+
+
+def _configured_state() -> str:
+    return (os.environ.get("TOYDRIVE_STATE") or "").strip() or "CA"
 MAX_EXCERPT_CHARS = 12_000
 MAX_REDIRECTS = 5
 SCALEDOWN_QUERY = (
@@ -283,7 +295,10 @@ IDEALIST_PAGE_SIZE = 100
 def _regions_config_path() -> Path:
     # skills/toydrive/fetcher.py -> repo root is two parents up; the agent
     # workspace mirrors the same layout (/sandbox/config/regions.yaml).
-    return Path(__file__).resolve().parents[2] / "config" / "regions.yaml"
+    # TOYDRIVE_CONFIG_DIR points at an alternate wizard --out directory.
+    override = (os.environ.get("TOYDRIVE_CONFIG_DIR") or "").strip()
+    root = Path(override).expanduser() if override else Path(__file__).resolve().parents[2]
+    return root / "config" / "regions.yaml"
 
 
 def load_region_queries(path: str | Path | None = None) -> dict[str, tuple[float, float, int]]:
@@ -331,7 +346,7 @@ def _idealist_deadline(ends: object) -> str | None:
         from datetime import datetime
         from zoneinfo import ZoneInfo
 
-        dt = datetime.fromtimestamp(ends, tz=ZoneInfo("America/Los_Angeles"))
+        dt = datetime.fromtimestamp(ends, tz=ZoneInfo(_configured_timezone()))
         return dt.strftime("%Y-%m-%d")
     except Exception:
         return None
@@ -403,7 +418,7 @@ def map_idealist_hits_to_needs(hits: list[dict], *, source_id: str) -> list[dict
                 "urgency": "high" if hit.get("canBeDoneInADay") else "medium",
                 "description": full_desc,
                 "location_name": org,
-                "address": f"{city}, CA" if city else "San Francisco Bay Area, CA",
+                "address": f"{city}, {_configured_state()}" if city else _configured_area_label(),
                 "hours_text": hours_text,
                 "deadline_iso": deadline,
                 "contact_email": None,
@@ -624,7 +639,7 @@ def map_eventbrite_events_to_needs(events: list[dict], *, source_id: str) -> lis
                 "urgency": "high" if "urgent" in blob else "medium",
                 "description": description,
                 "location_name": detail["org"] or "Eventbrite organizer",
-                "address": detail["city"] or "San Francisco Bay Area, CA",
+                "address": detail["city"] or _configured_area_label(),
                 "hours_text": detail["hours"],
                 "deadline_iso": None,
                 "contact_email": None,

@@ -29,8 +29,38 @@ import toydrive_cli as cli  # noqa: E402
 cli.load_dotenv()
 
 REGIONS = ["San Francisco", "Peninsula", "South Bay", "East Bay", "North Bay"]
+DEFAULT_METRO = "San Francisco Bay Area"
 CATEGORIES = ["toy", "volunteer_shift", "essentials", "food"]
 URGENCIES = ["high", "medium", "low"]
+
+
+def _load_regions_config() -> tuple[str, list[str]]:
+    """Metro + configured region names from config/regions.yaml (wizard-generated)."""
+    override = (os.environ.get("TOYDRIVE_CONFIG_DIR") or "").strip()
+    root = Path(override).expanduser() if override else REPO_ROOT
+    path = root / "config" / "regions.yaml"
+    try:
+        import yaml
+
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        names = [
+            str(r["name"])
+            for r in (data.get("regions") or [])
+            if isinstance(r, dict) and r.get("name")
+        ]
+        metro = str(data.get("metro") or "").strip()
+        if names:
+            return metro or DEFAULT_METRO, names
+    except Exception:
+        pass
+    return DEFAULT_METRO, list(REGIONS)
+
+
+def _all_regions_label(metro: str) -> str:
+    if "bay area" in metro.lower():
+        return "All Bay Area"
+    short = metro.split(",")[0].strip() or metro
+    return f"All {short}"
 
 app = FastAPI(title="ToyDrive Dispatch — Mobile Needs Board", version="1.2.0")
 app.mount("/static", StaticFiles(directory=str(WEB_DIR / "static")), name="static")
@@ -218,6 +248,12 @@ def board(
                 "SELECT * FROM security_events ORDER BY created_at DESC, id DESC LIMIT 100"
             ).fetchall()
         ]
+        db_regions = [
+            str(r["region"])
+            for r in conn.execute(
+                "SELECT DISTINCT region FROM sources WHERE region IS NOT NULL AND region != '' ORDER BY region"
+            ).fetchall()
+        ]
         if show_volunteers_bool:
             open_count = conn.execute(
                 "SELECT COUNT(*) AS c FROM needs WHERE status IN ('open', 'claimed')"
@@ -230,6 +266,12 @@ def board(
     finally:
         cli.close_connection(conn)
 
+    metro, configured_regions = _load_regions_config()
+    regions = list(configured_regions)
+    for name in db_regions:
+        if name not in regions:
+            regions.append(name)
+
     return templates.TemplateResponse(
         request=request,
         name="index.html",
@@ -239,7 +281,9 @@ def board(
             "category": category,
             "urgency": urgency,
             "status": status,
-            "regions": REGIONS,
+            "metro": metro,
+            "all_label": _all_regions_label(metro),
+            "regions": regions,
             "categories": CATEGORIES,
             "urgencies": URGENCIES,
             "needs": needs,

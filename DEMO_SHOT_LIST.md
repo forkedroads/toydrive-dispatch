@@ -15,7 +15,7 @@ token cookie is set.
 | 7 | Tap **✅ Org accepted** (Telegram) | Calendar event flips to confirmed (show Calendar app again) | 1:35 |
 | 8 | OpenClaw Android app (Tailscale on) | Ask “What's urgent in South Bay?” — agent answers from the sandbox CLI | 1:45 |
 | 9 | Security Log tab | Poisoned-fixture demo: `prompt_injection_detected` + `openshell_egress_blocked` entries | 1:55 |
-| 10 | Closing line | “It never emails a real nonprofit — the sink is hard-coded.” + board PIN for judges | 2:00 |
+| 10 | Closing line | “It never emails a real nonprofit — the sink is hard-coded.” | 2:00 |
 
 ## Before recording
 - [ ] VM running; run `bash scripts/keepalive.sh` in a terminal (free plan pauses after 30 min idle)

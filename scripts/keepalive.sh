@@ -21,6 +21,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MACHINE="${TOYDRIVE_MACHINE:-toydrive}"
 INTERVAL="${KEEPALIVE_INTERVAL:-600}"
 ONCE=0
+EXEC_ONLY=0
 URL="${PUBLIC_BOARD_URL:-}"
 # shellcheck disable=SC2034
 SKIP_DOTENV=1
@@ -31,12 +32,13 @@ while [[ $# -gt 0 ]]; do
     --interval) INTERVAL="$2"; shift 2 ;;
     --machine) MACHINE="$2"; shift 2 ;;
     --url) URL="$2"; shift 2 ;;
+    --exec-only) EXEC_ONLY=1; shift ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "Unknown option: $1" >&2; exit 2 ;;
   esac
 done
 
-if [[ -z "$URL" && -f "$REPO_ROOT/.env" ]]; then
+if [[ -z "$URL" && "$EXEC_ONLY" != "1" && -f "$REPO_ROOT/.env" ]]; then
   # Only read PUBLIC_BOARD_URL from .env; never print secrets.
   URL="$(grep -E '^PUBLIC_BOARD_URL=' "$REPO_ROOT/.env" | tail -1 | cut -d= -f2- || true)"
   [[ "$URL" == *"your-instabox"* ]] && URL=""
@@ -58,14 +60,22 @@ ping_once() {
   if [[ -z "$key" && -f "$REPO_ROOT/keys/instabox" ]]; then
     key="$(tr -d '[:space:]' < "$REPO_ROOT/keys/instabox")"
   fi
-  if [[ -z "$key" ]]; then
-    echo "No PUBLIC_BOARD_URL and no INSTABOX_API_KEY/keys/instabox available." >&2
+  if [[ -z "$key" ]] && ! command -v instabox >/dev/null 2>&1 && ! command -v npx >/dev/null 2>&1; then
+    echo "No PUBLIC_BOARD_URL and no InstaBox CLI/INSTABOX_API_KEY/keys/instabox available." >&2
     return 2
   fi
   if command -v instabox >/dev/null 2>&1; then
-    INSTABOX_API_KEY="$key" INSTABOX_NO_UPDATE_CHECK=1 instabox exec "$MACHINE" --timeout 60 -- true >/dev/null 2>&1
+    if [[ -n "$key" ]]; then
+      INSTABOX_API_KEY="$key" INSTABOX_NO_UPDATE_CHECK=1 instabox exec "$MACHINE" --timeout 60 -- true >/dev/null 2>&1
+    else
+      INSTABOX_NO_UPDATE_CHECK=1 instabox exec "$MACHINE" --timeout 60 -- true >/dev/null 2>&1
+    fi
   else
-    INSTABOX_API_KEY="$key" INSTABOX_NO_UPDATE_CHECK=1 npx -y instabox@latest exec "$MACHINE" --timeout 60 -- true >/dev/null 2>&1
+    if [[ -n "$key" ]]; then
+      INSTABOX_API_KEY="$key" INSTABOX_NO_UPDATE_CHECK=1 npx -y instabox@latest exec "$MACHINE" --timeout 60 -- true >/dev/null 2>&1
+    else
+      INSTABOX_NO_UPDATE_CHECK=1 npx -y instabox@latest exec "$MACHINE" --timeout 60 -- true >/dev/null 2>&1
+    fi
   fi
   local rc=$?
   if [[ $rc -eq 0 ]]; then

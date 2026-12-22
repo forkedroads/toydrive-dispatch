@@ -349,7 +349,7 @@
     <header class="hero">
       <h1>ToyDrive Dispatch isolates execution in NVIDIA OpenShell while keeping inference keys on the host</h1>
       <p class="deck">
-        Every scrape, database mutation, calendar update, and email send routes through a deterministic JSON CLI inside a default-deny Landlock sandbox, guaranteeing zero real outreach to Bay Area nonprofits while staying controllable from Telegram, the OpenClaw Android app, and a mobile Needs Board.
+        Every scrape, database mutation, calendar update, and email send routes through a deterministic JSON CLI inside a default-deny Landlock sandbox — guaranteeing zero real outreach to nonprofits: the mailer can only deliver to a dedicated test inbox, and no personal information is used for testing. Built as my first OpenClaw project for the holiday season, it makes it easy for me to find giving and volunteering opportunities in my area for me and my daughter, while the setup wizard personalizes the stack for any US metro. Controllable from Telegram, the OpenClaw Android app, and a mobile Needs Board.
       </p>
       <div class="hero-metrics">
         <div>
@@ -358,7 +358,7 @@
         </div>
         <div>
           <div class="metric-val">5 models</div>
-          <div class="metric-desc">Automatic fallback from Meta Ember 1.1 through free OpenRouter tiers to Gemini</div>
+          <div class="metric-desc">Default fallback chain (Meta Ember 1.1 -> free OpenRouter tiers -> Gemini); the wizard generates <code>openclaw.models.json</code> for each user's model choice</div>
         </div>
         <div>
           <div class="metric-val">7 tables</div>
@@ -366,7 +366,7 @@
         </div>
         <div>
           <div class="metric-val safe">0 live org emails</div>
-          <div class="metric-desc"><code>send_to_test_sink()</code> hard-codes <code>TEST_RECIPIENT_EMAIL</code> exclusively</div>
+          <div class="metric-desc"><code>send_to_test_sink()</code> hard-codes <code>TEST_RECIPIENT_EMAIL</code>; no actual emails are sent to nonprofits and no personal information is used for testing</div>
         </div>
       </div>
     </header>
@@ -533,7 +533,7 @@
           <text x="396" y="414" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#065F46">allowlisted egress only</text>
         </svg>
         <figcaption>
-          Implemented architecture of <code>forkedroads/toydrive-dispatch</code> as inspected on December 18, 2026. Hover any node to inspect its exact module or policy scope. All untrusted HTML parsing and SQLite writes execute inside the OpenShell container while inference credentials stay on the gateway host.
+          Architecture of <code>forkedroads/toydrive-dispatch</code> (updated December 21, 2026). The setup wizard generates a personalized default-deny <code>openshell/policy.yaml</code> and <code>openclaw.models.json</code> for each user's metro, sources, and model choice; the 14 Bay Area hosts shown are the shipped reference example. Hover any node to inspect its exact module or policy scope. All untrusted HTML parsing and SQLite writes execute inside the OpenShell container while inference credentials stay on the gateway host.
         </figcaption>
       </figure>
     </section>
@@ -547,10 +547,10 @@
         <div class="loop-col">
           <h3>3-hour discovery and alert cycle</h3>
           <p>
-            A scheduled OpenClaw cron invokes <code>toydrive_cli.py fetch</code> across 14 Bay Area nonprofit hosts, 5 Idealist Algolia feeds, and 4 Eventbrite feeds, optionally compressing HTML through ScaleDown before structured upsert into SQLite.
+            A scheduled OpenClaw cron invokes <code>toydrive_cli.py fetch</code> across the configured nonprofit hosts (the reference example has 14 Bay Area hosts), Idealist Algolia feeds, and Eventbrite feeds, optionally compressing HTML through ScaleDown before structured upsert into SQLite. The setup wizard generates these source lists for any US metro.
           </p>
           <p>
-            New high-urgency needs dispatch to Telegram with inline <code>claim:*</code> and <code>draft:*</code> buttons, respecting quiet hours from 21:00 to 08:00 <code>America/Los_Angeles</code>.
+            New high-urgency needs dispatch to Telegram with inline <code>claim:*</code> and <code>draft:*</code> buttons, respecting quiet hours from 21:00 to 08:00 in the user's configured timezone.
           </p>
         </div>
         <div class="loop-col accent-top">
@@ -570,14 +570,17 @@
           <p>
             On approval, <code>mailer.send_to_test_sink()</code> accepts no recipient argument, hard-codes <code>To: TEST_RECIPIENT_EMAIL</code>, prepends <code>[TEST REDIRECT | Intended Org: &lt;org&gt;]</code>, and logs the transmission to <code>outbox</code>.
           </p>
+          <p>
+            No actual emails are sent to nonprofits, and no personal information is used for testing: <code>TEST_RECIPIENT_EMAIL</code> is a dedicated test inbox, and demo data is clearly labeled <code>[DEMO SEED]</code>.
+          </p>
         </div>
       </div>
     </section>
 
     <section class="sec-s">
-      <h2>Five-tier model routing stays on the gateway host</h2>
+      <h2>Model routing stays on the gateway host</h2>
       <p class="measure">
-        Configured in <code>openshell/openclaw-model-chain.example.json</code>, inference traffic never enters the sandbox. If the primary Meta endpoint throttles or errors, OpenClaw cascades automatically across free OpenRouter models before falling back to paid Gemini Flash.
+        The default five-tier chain is shown in <code>openshell/openclaw-model-chain.example.json</code>; the setup wizard writes each user's choice to <code>openclaw.models.json</code> (default chain, OpenRouter only, OpenAI-compatible endpoint, local model, or skip). Inference traffic never enters the sandbox. If the primary Meta endpoint throttles or errors, OpenClaw cascades automatically across free OpenRouter models before falling back to paid Gemini Flash.
       </p>
       <div class="table-wrap">
         <table>
@@ -628,7 +631,7 @@
     <section class="sec-s">
       <h2>OpenShell policy enforces default-deny egress and Landlock mounts</h2>
       <p class="measure">
-        Validated against OpenShell v0.1.12 (<code>openshell/policy.yaml</code>, schema v1), the sandbox denies all outbound sockets by default and restricts filesystem writes strictly to workspace and runtime directories.
+        Validated against OpenShell v0.1.12 (<code>openshell/policy.yaml</code>, schema v1), the sandbox denies all outbound sockets by default and restricts filesystem writes strictly to workspace and runtime directories. <code>./setup.sh</code> generates a personalized policy: only the user's local source hosts, chosen model endpoints, their SMTP relay, and the integrations they configured are allowlisted; the rows below describe the reference deployment.
       </p>
       <div class="table-wrap">
         <table>
@@ -653,7 +656,7 @@
             <tr>
               <td>Nonprofit &amp; discovery feeds</td>
               <td class="num">TCP 443</td>
-              <td>14 SF Bay Area nonprofit domains, Idealist Algolia, Eventbrite, OSM Nominatim, optional Reddit</td>
+              <td>Configured local nonprofit domains (14 Bay Area hosts in the reference example), Idealist Algolia, Eventbrite, OSM Nominatim, optional Reddit</td>
             </tr>
             <tr>
               <td>Preprocessing &amp; calendar</td>
@@ -663,7 +666,7 @@
             <tr>
               <td>Test email relay</td>
               <td class="num">TCP 2525</td>
-              <td><code>smtp-relay.brevo.com</code> with <code>tls: skip</code> for STARTTLS relay compatibility</td>
+              <td>Configured test-only SMTP relay (<code>smtp-relay.brevo.com</code> with <code>tls: skip</code> in the reference example) — never a nonprofit mail server</td>
             </tr>
             <tr>
               <td>Messaging &amp; inference</td>
@@ -676,14 +679,24 @@
 
       <div class="split-note">
         <div class="split-left">
-          <p class="callout-lead">Port alignment check before live demo</p>
+          <p class="callout-lead">SMTP port alignment</p>
         </div>
         <div class="split-right">
           <p>
-            <code>openshell/policy.yaml</code> allowlists Brevo SMTP on port <code>2525</code> (<code>tls: skip</code>), whereas <code>mailer.py</code> currently defaults to <code>SMTP_PORT=587</code>. Set <code>SMTP_PORT=2525</code> in <code>.env</code> (or update the default in <code>mailer.py</code>) so OpenShell does not block test-sink sends during your end-to-end smoke test.
+            The wizard-generated <code>.env</code> sets <code>SMTP_PORT=2525</code> to match the OpenShell policy's test-relay endpoint (<code>tls: skip</code>). If configuring by hand, keep <code>SMTP_PORT</code> aligned with <code>openshell/policy.yaml</code> (and update the policy host if you change SMTP providers) so test-sink sends are not blocked.
           </p>
         </div>
       </div>
+    </section>
+
+    <section class="sec-s">
+      <h2>Personalized onboarding generates the config, model fragment, and policy</h2>
+      <p class="measure">
+        <code>./setup.sh</code> bootstraps a private Python environment and runs an 8-step wizard: identity, personality, geocoded regions, local sources, model choice, optional integrations (board PIN, test inbox, Telegram, SMTP, Google Calendar, ScaleDown), where it should run (local demo, OpenClaw workspace/plugin, guided InstaBox deploy, or files only), and review. It writes <code>config/preferences.yaml</code>, <code>config/regions.yaml</code>, <code>config/sources.yaml</code>, <code>SOUL.md</code>, <code>IDENTITY.md</code>, <code>openclaw.models.json</code>, a personalized default-deny <code>openshell/policy.yaml</code>, and a complete <code>.env</code> (chmod 600) plus <code>keys/</code> (chmod 600). <code>./try-local.sh</code> seeds labeled sample needs, runs an offline smoke test, and serves the board. <code>bash scripts/onboarding_e2e.sh</code> rehearses the flow in an isolated copy without touching an existing deployment.
+      </p>
+      <p class="measure">
+        <strong>Privacy and safety:</strong> no actual emails are sent to nonprofits, and no personal information is used for testing — the mailer only targets a dedicated <code>TEST_RECIPIENT_EMAIL</code> test inbox, and demo data is clearly labeled <code>[DEMO SEED]</code>.
+      </p>
     </section>
 
     <section class="sec-s">
