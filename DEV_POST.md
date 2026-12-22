@@ -123,12 +123,15 @@ Credentials live on the gateway host, outside the sandbox; scraped
 contacts are display-only in code, and the mailer physically cannot
 address a real nonprofit (it accepts no recipient parameter).
 
-The demo video shows OpenShell doing real work *and* blocking work: the
+In the live deployment, OpenShell does real work *and* blocks work: the
 agent fetches live sources and creates calendar events from inside the
 sandbox, while a poisoned fixture page carrying injected instructions is
 blocked and surfaced on the board's Security Log as
-`prompt_injection_detected` + `openshell_egress_blocked`. Two more
-moments from development, both caught *because* the boundary existed:
+`prompt_injection_detected` + `openshell_egress_blocked`. (The stitched
+demo video covers onboarding plus the Telegram/calendar/test-inbox flow;
+the Security Log shot is listed in `DEMO_SHOT_LIST.md` for a live
+walkthrough.) Two more moments from development, both caught *because*
+the boundary existed:
 an over-broad REST access level rejected calendar DELETE calls (403)
 until the Google endpoints were set to `access: full`, and stale
 pre-policy sandbox containers had to be identified and recreated before
